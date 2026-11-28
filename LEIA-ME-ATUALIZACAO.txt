@@ -1,0 +1,14 @@
+ATUALIZAÇÃO VISUAL — TRIAGEM MUSICAL
+Esta versão usa a foto enviada como:
+- imagem de fundo suave;
+- imagem de identificação na tela de login;
+- imagem de identificação no cabeçalho após entrar;
+- ícone do aplicativo no celular.
+
+Para publicar:
+1. Extraia este ZIP.
+2. Envie/substitua no repositório triagem-musical os arquivos da raiz e a pasta icons.
+3. Preserve config.js, app.js, os arquivos SQL e os demais cadastros. Eles foram mantidos neste pacote sem alteração funcional.
+4. Faça Commit changes.
+5. Aguarde o GitHub Pages atualizar e abra o site novamente.
+O service worker armazena a nova imagem para uso offline após o carregamento com internet.

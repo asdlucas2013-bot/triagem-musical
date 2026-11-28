@@ -11,12 +11,13 @@
 </head>
 <body>
 <section id="loginCard" class="card login">
+  <img class="brand-logo login-logo" src="./ccb-itabaiana.jpg" alt="Congregação Cristã no Brasil — Itabaiana">
   <h1>TRIAGEM MUSICAL</h1><p>Departamento Musical</p>
   <form id="loginForm"><label>E-mail<input id="email" type="email" required autocomplete="username"></label><label>Senha<input id="password" type="password" required autocomplete="current-password"></label><button type="submit">Entrar</button><button type="button" id="forgotPasswordBtn" class="linkBtn">Esqueci minha senha</button><div id="loginMsg" class="msg"></div></form>
   <div id="forgotBox" class="forgotBox" hidden><h3>Recuperar senha</h3><p>Informe seu e-mail cadastrado. Você receberá um link para criar uma nova senha.</p><form id="forgotForm"><label>E-mail<input id="forgotEmail" type="email" required autocomplete="email"></label><div class="actions"><button type="submit">Enviar link</button><button type="button" id="cancelForgot" class="secondary">Cancelar</button></div></form><div id="forgotMsg" class="msg"></div></div>
 </section>
 <section id="app" hidden>
-<header class="topbar"><div><h1>TRIAGEM MUSICAL</h1><span id="who"></span></div><button id="logout" class="secondary">Sair</button></header>
+<header class="topbar"><div class="brand-heading"><img class="brand-logo app-logo" src="./ccb-itabaiana.jpg" alt="Congregação Cristã no Brasil — Itabaiana"><div><h1>TRIAGEM MUSICAL</h1><span id="who"></span></div></div><button id="logout" class="secondary">Sair</button></header>
 <nav id="nav" class="nav"><button data-page="dashboard">Dashboard</button><button data-page="triagem">Triagem</button><button data-page="quantitativo">Quantitativo Geral</button><button data-page="folder">Folder</button><button data-page="admin" id="adminNav" hidden>Usuários</button><button data-page="historico" id="historyNav" hidden>Histórico</button><button data-page="conta" id="accountNav">Minha conta</button></nav>
 <main>
 <section id="page-dashboard" class="page">

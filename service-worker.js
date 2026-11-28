@@ -8,7 +8,8 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './congregacao.png'
+  './congregacao.png',
+  './ccb-itabaiana.jpg'
 ];
 
 self.addEventListener('install', event => {

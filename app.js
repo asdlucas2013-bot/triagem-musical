@@ -7,19 +7,6 @@ const isPerfilII = () => state.profile?.perfil === 'ii';
 const perfilLabel = p => p === 'administrador' ? 'Administrador' : p === 'ii' ? 'Perfil II' : 'Usuário';
 
 function msg(el,text,ok=false){ if(!el) return; el.textContent=text; el.className='msg '+(ok?'ok':'err'); }
-function authErrorMessage(error){
-  const raw = String(error?.message || error || '');
-  if (/failed to fetch|networkerror|load failed|fetch failed/i.test(raw)) {
-    return 'Não foi possível conectar ao Supabase. Verifique a internet e se o projeto está ativo no Supabase.';
-  }
-  if (/invalid login credentials/i.test(raw)) {
-    return 'E-mail ou senha incorretos. Confira os dados ou use “Esqueci minha senha”.';
-  }
-  if (/email not confirmed/i.test(raw)) {
-    return 'Este e-mail ainda não foi confirmado no Supabase.';
-  }
-  return 'Falha na autenticação: ' + raw;
-}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 async function profile(user){
@@ -641,19 +628,15 @@ $('forgotForm').addEventListener('submit',async e=>{
   try{
     await sendPasswordReset(email);
     msg($('forgotMsg'),'Se o e-mail estiver cadastrado, o link de recuperação foi enviado. Verifique também o spam.',true);
-  }catch(err){msg($('forgotMsg'),authErrorMessage(err));}
+  }catch(err){msg($('forgotMsg'),'Não foi possível enviar o link: '+err.message);}
 });
 $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault(); await finishRecovery();});
 
 $('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault(); msg($('loginMsg'),'Conectando e validando acesso...',true);
-  try{
-    const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    if(error){msg($('loginMsg'),authErrorMessage(error));return;}
-    try{await enter(data.user);}catch(err){await sb.auth.signOut();msg($('loginMsg'),err.message);}
-  }catch(err){
-    msg($('loginMsg'),authErrorMessage(err));
-  }
+  e.preventDefault(); msg($('loginMsg'),'Entrando...',true);
+  const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){msg($('loginMsg'),'E-mail ou senha incorretos.');return;}
+  try{await enter(data.user);}catch(err){await sb.auth.signOut();msg($('loginMsg'),err.message);}
 });
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload();};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
