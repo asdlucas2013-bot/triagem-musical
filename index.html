@@ -520,23 +520,68 @@ function fmtDate(d){return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function mapUrl(e){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([e.endereco,e.localidade,e.cidades?.nome,e.cidades?.estado||"Sergipe","Brasil"].filter(Boolean).join(", "))}
 async function loadProfile(){
-  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;isCollaborator=false;let profile=null;
-  if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error){profile=data;isAdmin=data?.papel==="admin";isCollaborator=data?.papel==="colaborador";}}
-  const staff=isAdmin||isCollaborator;
-  $("adminPanel").classList.toggle("hidden",!staff);$("loginBtn").classList.toggle("hidden",!!currentUser);$("logoutBtn").classList.toggle("hidden",!currentUser);
-  $("staffRoleBadge").textContent=isAdmin?"ADMINISTRADOR":"COLABORADOR";
-  $("staffRoleText").textContent=isAdmin?"Acesso completo para gerenciar a agenda.":"Você pode cadastrar novos ensaios. Edições e exclusões são exclusivas do administrador.";
-  $("toggleEventFormBtn").classList.toggle("hidden",!staff);
-  $("reportsBtn").classList.toggle("hidden",!staff);$("auditBtn").classList.toggle("hidden",!isAdmin);$("approvalsBtn").classList.toggle("hidden",!isAdmin);
-  $("approvalPanel").classList.toggle("hidden",!isAdmin);
-  if(!isAdmin){document.querySelectorAll('#adminPanel #addCityBtn, #adminPanel #newCity').forEach(el=>el.classList.add('hidden'));}
-  $("usersBtn").classList.toggle("hidden",!isAdmin);
-  const bar=$("profileBar");bar.classList.toggle("visible",!!currentUser);
-  if(currentUser){const displayName=profile?.nome||currentUser.user_metadata?.nome||currentUser.email||"Usuário";$("profileName").textContent=displayName;$("profileRole").textContent=isAdmin?"Administrador • Acesso completo":isCollaborator?"Colaborador • Cadastro de ensaios":"Conta conectada";$("profileAvatar").textContent=(displayName.trim()[0]||"U").toUpperCase();$("profileLogoutBtn").classList.remove("hidden");}
-  else{$("profileName").textContent="Visitante";$("profileRole").textContent="Consulte a agenda pública";$("profileAvatar").textContent="♫";$("profileLogoutBtn").classList.add("hidden");}
-  const navAdmin=$("navAdmin");
-  if(navAdmin) navAdmin.style.display=staff?"flex":"none";
-  if(isAdmin){ await loadSuggestions(); }
+  try{
+    const sessionResult=await db.auth.getSession();
+    currentUser=sessionResult?.data?.session?.user||null;
+    isAdmin=false;isCollaborator=false;
+    let profile=null;
+    if(currentUser){
+      const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();
+      if(!error){
+        profile=data;
+        isAdmin=data?.papel==="admin";
+        isCollaborator=data?.papel==="colaborador";
+      }else{
+        console.warn("Não foi possível consultar o perfil:",error.message);
+      }
+    }
+    const staff=isAdmin||isCollaborator;
+    const toggle=(id,cls,condition)=>{
+      const el=$(id);
+      if(el) el.classList.toggle(cls,condition);
+    };
+    const setText=(id,value)=>{
+      const el=$(id);
+      if(el) el.textContent=value;
+    };
+    toggle("adminPanel","hidden",!staff);
+    toggle("loginBtn","hidden",!!currentUser);
+    toggle("logoutBtn","hidden",!currentUser);
+    setText("staffRoleBadge",isAdmin?"ADMINISTRADOR":"COLABORADOR");
+    setText("staffRoleText",isAdmin
+      ?"Acesso completo para gerenciar a agenda."
+      :"Você pode cadastrar novos ensaios. Edições e exclusões são exclusivas do administrador.");
+    toggle("toggleEventFormBtn","hidden",!staff);
+    toggle("reportsBtn","hidden",!staff);
+    toggle("auditBtn","hidden",!isAdmin);
+    toggle("approvalsBtn","hidden",!isAdmin);
+    toggle("approvalPanel","hidden",!isAdmin);
+    if(!isAdmin){
+      document.querySelectorAll('#adminPanel #addCityBtn, #adminPanel #newCity')
+        .forEach(el=>el.classList.add("hidden"));
+    }
+    toggle("usersBtn","hidden",!isAdmin);
+    const bar=$("profileBar");
+    if(bar) bar.classList.toggle("visible",!!currentUser);
+    if(currentUser){
+      const displayName=profile?.nome||currentUser.user_metadata?.nome||currentUser.email||"Usuário";
+      setText("profileName",displayName);
+      setText("profileRole",isAdmin?"Administrador • Acesso completo":isCollaborator?"Colaborador • Cadastro de ensaios":"Conta conectada");
+      setText("profileAvatar",(displayName.trim()[0]||"U").toUpperCase());
+      toggle("profileLogoutBtn","hidden",false);
+    }else{
+      setText("profileName","Visitante");
+      setText("profileRole","Consulte a agenda pública");
+      setText("profileAvatar","♫");
+      toggle("profileLogoutBtn","hidden",true);
+    }
+    const navAdmin=$("navAdmin");
+    if(navAdmin) navAdmin.style.display=staff?"flex":"none";
+    if(isAdmin && $("suggestionList")) await loadSuggestions();
+  }catch(error){
+    console.error("Erro ao carregar perfil:",error);
+    // A falha no perfil não deve impedir a consulta da agenda pública.
+  }
 }
 
 async function loadCities(){
