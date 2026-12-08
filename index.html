@@ -523,7 +523,8 @@ async function loadProfile(){
   const bar=$("profileBar");bar.classList.toggle("visible",!!currentUser);
   if(currentUser){const displayName=profile?.nome||currentUser.user_metadata?.nome||currentUser.email||"Usuário";$("profileName").textContent=displayName;$("profileRole").textContent=isAdmin?"Administrador • Acesso completo":isCollaborator?"Colaborador • Cadastro de ensaios":"Conta conectada";$("profileAvatar").textContent=(displayName.trim()[0]||"U").toUpperCase();$("profileLogoutBtn").classList.remove("hidden");}
   else{$("profileName").textContent="Visitante";$("profileRole").textContent="Consulte a agenda pública";$("profileAvatar").textContent="♫";$("profileLogoutBtn").classList.add("hidden");}
-  $("navAdmin").style.display=staff?"flex":"none";
+  const navAdmin=$("navAdmin");
+  if(navAdmin) navAdmin.style.display=staff?"flex":"none";
   if(isAdmin){ await loadSuggestions(); }
 }
 
