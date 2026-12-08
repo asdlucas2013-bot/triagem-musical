@@ -840,7 +840,12 @@ $("calendarMonthFilter")?.addEventListener("change",()=>{const value=$("calendar
 ["calendarCityFilter","calendarResponsibleFilter","calendarStatusFilter"].forEach(id=>$(id)?.addEventListener("change",()=>{renderCalendar();if(selectedCalendarDate){const n=calendarFilteredEvents().filter(e=>e.data_ensaio===selectedCalendarDate&&e.status!=="cancelado").length;$("calendarSelection").textContent=`${fmtDate(selectedCalendarDate)}: ${n} ${n===1?"ensaio encontrado":"ensaios encontrados"}. A lista abaixo foi filtrada por esta data.`;render();}}));
 renderCalendar();
 ["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
-(async()=>{await loadProfile();await loadEvents();})();
+(async()=>{
+ // A consulta de perfil não pode bloquear a agenda pública.
+ // Carrega os ensaios imediatamente, em paralelo com a identificação do usuário.
+ const results=await Promise.allSettled([loadProfile(),loadEvents()]);
+ results.forEach((r,i)=>{if(r.status==="rejected")console.error(i===0?"Falha ao carregar perfil:":"Falha ao iniciar agenda:",r.reason);});
+})();
 
 async function writeAudit(acao,descricao){try{await db.from("agenda_historico").insert({usuario_id:currentUser?.id||null,acao,descricao});}catch(e){console.warn("Histórico não configurado",e);}}
 async function loadAudit(){if(!isAdmin)return;const {data,error}=await db.from("agenda_historico").select("*, perfis(nome)").order("criado_em",{ascending:false}).limit(100);const box=$("auditList");if(error){box.textContent="Execute o SQL complementar para habilitar o histórico.";return;}box.innerHTML=(data||[]).map(r=>`<div style="padding:9px;border-bottom:1px solid var(--line)"><b>${esc(r.acao)}</b> — ${esc(r.descricao||"")}<br><small class="muted">${esc(r.perfis?.nome||"Usuário")} • ${new Date(r.criado_em).toLocaleString("pt-BR")}</small></div>`).join("")||"Nenhuma alteração registrada.";}
