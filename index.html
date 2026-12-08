@@ -1,96 +1,929 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#173b5e">
-<meta name="description" content="Triagem Musical — Departamento Musical">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#083b70">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agenda Musical">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>Triagem Musical</title><link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Agenda de Ensaios Musicais</title>
+<style>
+:root{--navy:#083b70;--blue:#0877bd;--teal:#19a9ad;--orange:#f28a18;--bg:#f3f6fa;--ink:#142238;--muted:#68778b;--line:#e2e8f0;--white:#fff;--green:#16845b;--red:#bd3b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#062d57,#0876b7);color:white;padding:22px max(18px,calc((100% - 1120px)/2));border-bottom:5px solid var(--orange)}
+.brand{display:flex;align-items:center;gap:14px}.brand-logo{width:76px;height:76px;object-fit:contain;flex:0 0 auto;border-radius:16px;background:transparent}.mark{width:48px;height:48px;border:7px solid var(--teal);border-right-color:var(--orange);border-bottom-color:#1682c5;border-radius:50%;display:grid;place-items:center;font-weight:900;color:white}.brand h1{font-size:clamp(19px,3vw,27px);margin:0}.brand p{margin:4px 0 0;color:#d6e8f8;font-size:13px}
+.wrap{max-width:1120px;margin:24px auto;padding:0 16px}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h2{margin:0;font-size:24px}.muted{color:var(--muted)}button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--navy);color:white;font-weight:700;cursor:pointer;font-size:14px}button.secondary{background:#e8f0f8;color:var(--navy)}button.orange{background:var(--orange);color:#17243a}button.danger{background:#fff0f0;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.calendar-title{font-weight:800;color:var(--navy);font-size:18px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}.calendar-weekday,.calendar-day{padding:9px 4px;text-align:center;border-radius:9px;font-size:13px}.calendar-weekday{font-weight:800;color:var(--muted);background:#f3f6fa}.calendar-day{border:1px solid var(--line);background:white;min-height:58px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.calendar-day.muted-day{opacity:.35}.calendar-day.has-events{border-color:#24945a;background:#e8f7ed}.calendar-day.has-holiday{border:2px solid #d93025;background:#fff0ef}.calendar-day.has-events.has-holiday{border:2px solid #d93025;background:linear-gradient(135deg,#fff0ef 0 48%,#e8f7ed 52% 100%)}.calendar-day .calendar-holiday{display:block;font-size:9px;color:#b42318;font-weight:800;line-height:1.1;max-width:100%;overflow-wrap:anywhere}.calendar-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--muted)}.calendar-legend span{display:flex;align-items:center;gap:6px}.legend-color{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid #bbb}.calendar-day.selected{outline:2px solid var(--orange);background:#fff7eb}.calendar-day small{font-size:10px;color:var(--blue);font-weight:800;line-height:1.15;max-width:100%;overflow-wrap:anywhere}.calendar-day .calendar-place{display:block;font-size:9px;color:#174a73;font-weight:800;line-height:1.15;max-width:100%;overflow-wrap:anywhere}.calendar-day .calendar-neighborhood{display:block;font-size:9px;color:#66788a;font-weight:600;line-height:1.1;max-width:100%;overflow-wrap:anywhere}.calendar-count{display:none}.stats-extra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.stat-mini{background:#f7faff;border:1px solid var(--line);border-radius:12px;padding:13px}.stat-mini strong{display:block;font-size:23px;color:var(--navy)}.stat-mini span{font-size:12px;color:var(--muted)}.city-ranking{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.city-chip{background:#eef4fa;border-radius:20px;padding:7px 11px;font-size:12px;color:#29415e}.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:16px}.stat strong{display:block;font-size:27px;color:var(--navy)}.stat span{font-size:13px;color:var(--muted)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0}.filters input,.filters select{flex:1;min-width:180px}
+input,select,textarea{width:100%;border:1px solid #cfd8e3;border-radius:9px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}textarea{min-height:78px;resize:vertical}label{display:block;font-size:13px;font-weight:700;margin:0 0 6px;color:#34445b}.field{margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.event{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 3px 12px #0c31500a}.eventhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.event h3{margin:0 0 9px;font-size:18px;color:var(--navy)}.pill{font-size:11px;font-weight:800;border-radius:20px;padding:5px 9px;background:#e7f6ef;color:var(--green);white-space:nowrap}.pill.cancel{background:#fff0f0;color:var(--red)}.pill.done{background:#edf0f5;color:#536174}.details{display:grid;gap:8px;margin:12px 0;color:#34445b;font-size:14px}.details div{display:flex;gap:8px;align-items:flex-start}.details b{color:#182b44}.eventfoot{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}.eventfoot button{padding:8px 11px;font-size:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin:18px 0}.panel h3{margin:0 0 14px;color:var(--navy)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}#recurrenceCard{display:block!important;visibility:visible!important;opacity:1!important}#recurrenceCard select{display:block!important;visibility:visible!important}.empty{background:white;border:1px dashed #b9c7d6;border-radius:14px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#15283f;color:white;padding:12px 17px;border-radius:10px;box-shadow:0 8px 30px #0002;z-index:20;max-width:90%;display:none}
+.modal{position:fixed;inset:0;background:#07182bb8;display:grid;place-items:center;padding:16px;z-index:10}.modalbox{background:white;border-radius:16px;padding:22px;width:min(420px,100%)}.modalbox h3{margin-top:0;color:var(--navy)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+
+@media(max-width:700px){.calendar-head{align-items:flex-start;gap:8px}.calendar-head>div:first-child{width:100%}.calendar-head .actions{width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px}.calendar-head .actions button{padding:9px 10px;font-size:12px}.calendar-title{text-align:center;font-size:15px}.calendar-grid{gap:4px;margin-top:10px}.calendar-day{height:64px;min-height:64px;padding:5px 2px;gap:3px;border-radius:8px;overflow:hidden;justify-content:flex-start}.calendar-day>span:first-child{font-size:14px;font-weight:800;line-height:1.1;margin-bottom:2px}.calendar-day .calendar-place,.calendar-day .calendar-neighborhood{display:none}.calendar-day .calendar-holiday{font-size:8px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;overflow-wrap:normal}.calendar-count{display:block!important;font-size:8px!important;line-height:1.05;color:#176b43;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.calendar-day.has-events.has-holiday .calendar-count{color:#176b43}.calendar-legend{gap:8px 12px;font-size:11px}.calendar-legend span{gap:4px}.legend-color{width:10px;height:10px;flex:0 0 auto}.calendar-day.selected{outline:2px solid var(--orange);outline-offset:-2px}.stats-extra{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-grid{gap:3px}.calendar-day{min-height:48px;padding:6px 2px}.calendar-weekday{font-size:11px;padding:7px 1px}.brand-logo{width:62px;height:62px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:12px 9px}.stat strong{font-size:22px}.stat span{font-size:11px}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{margin:18px auto}.topline h2{font-size:21px}}
+
+/* ===== Atualização visual completa — dezembro/2026 ===== */
+:root{--navy:#103b68;--blue:#1677b8;--teal:#18a6a0;--orange:#f2a23a;--bg:#f2f6fb;--ink:#172b43;--muted:#718096;--line:#e1e9f2;--green:#16845b;--red:#c83d3d}
+body{background:radial-gradient(ellipse at 12% 0%,#e5f1fc 0,transparent 34%),var(--bg);letter-spacing:.005em}
+header{position:relative;overflow:hidden;background:linear-gradient(118deg,#092d52 0%,#104d7d 56%,#167eb7 100%);padding-top:24px;padding-bottom:24px;border-bottom:4px solid var(--orange);box-shadow:0 8px 28px #123b641c}
+header:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff20;border-radius:50%;right:5%;top:-175px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06;pointer-events:none}
+.brand{position:relative;z-index:1;gap:16px}.brand-logo{width:70px;height:70px;padding:5px;background:#ffffff12;border:1px solid #ffffff25;border-radius:18px;filter:drop-shadow(0 4px 8px #001a3340)}.brand h1{font-weight:800;letter-spacing:-.025em}.brand p{font-size:13px;letter-spacing:.02em}
+.wrap{max-width:1160px;margin:28px auto;padding:0 20px}.topline{gap:14px}.topline h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.03em;color:#12395f}.topline .muted{line-height:1.5}
+button,.btn{border-radius:12px;padding:11px 16px;box-shadow:0 2px 5px #0c31500d;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 5px 13px #0c31501a}button:active{transform:translateY(0)}button.secondary{background:#edf4fb;color:#164a77;border:1px solid #dce8f4}button.orange{background:linear-gradient(135deg,#f5b34f,#ed9228);color:#26364a}button.danger{border:1px solid #f2d1d1}
+.stats{gap:14px;margin:22px 0}.stat{border:1px solid #e2eaf3;border-radius:17px;padding:17px 19px;box-shadow:0 5px 18px #163b5e09;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:5px;left:0;top:13px;bottom:13px;border-radius:0 5px 5px 0;background:var(--teal)}.stat:nth-child(2):after{background:var(--orange)}.stat strong{font-size:30px;letter-spacing:-.04em}.stat span{font-weight:600}
+.panel,.filters{background:#fff;border:1px solid #e3eaf2;border-radius:19px;padding:20px;box-shadow:0 7px 24px #173b5b0a}.panel{margin:20px 0}.panel h3{font-size:18px;letter-spacing:-.015em}.filters{gap:12px;padding:14px;margin:18px 0}.filters input,.filters select{border-radius:12px;background:#fbfdff}
+input,select,textarea{border:1px solid #d5dfeb;border-radius:11px;padding:12px 13px;transition:border-color .15s,box-shadow .15s}input:focus,select:focus,textarea:focus{outline:none;border-color:#4a9bd0;box-shadow:0 0 0 3px #1677b81a}
+.calendar-head{align-items:center}.calendar-title{font-size:19px;letter-spacing:-.02em}.calendar-grid{gap:7px}.calendar-weekday{border-radius:10px;background:#f1f5fa;padding:10px 4px;color:#60738a}.calendar-day{border-radius:12px;min-height:68px;border:1px solid #e1e8f0;box-shadow:0 1px 2px #123b6408;transition:transform .15s,border-color .15s,box-shadow .15s}.calendar-day:hover{transform:translateY(-1px);box-shadow:0 4px 10px #123b6412}.calendar-day.has-events{border:1.5px solid #39a875;background:#eaf8f0}.calendar-day.has-holiday{border:2px solid #d84a43;background:#fff2f1}.calendar-day.has-events.has-holiday{background:linear-gradient(135deg,#fff0ef 0 48%,#e8f7ed 52% 100%)}.calendar-day.selected{outline:2px solid var(--orange);outline-offset:1px;background:#fff8ec}.calendar-legend{font-size:12px;gap:16px}.legend-color{width:13px;height:13px;border-radius:4px}
+.event{border:1px solid #e1e9f2;border-radius:18px;padding:19px;box-shadow:0 5px 18px #173b5b0a;transition:transform .16s,box-shadow .16s}.event:hover{transform:translateY(-2px);box-shadow:0 10px 25px #173b5b13}.event h3{font-size:18px;letter-spacing:-.02em}.details{line-height:1.45}.eventfoot{border-top:1px solid #edf1f6}.pill{letter-spacing:.035em}
+.empty{border:1px dashed #c6d4e2;background:#fbfdff;border-radius:17px;padding:34px 22px;line-height:1.6}.modalbox{border:1px solid #e4ebf3;border-radius:20px;box-shadow:0 20px 60px #00172d35;padding:24px}.modalbox h3{font-size:20px}footer{padding:34px 16px 40px;color:#8291a3}
+#listHint{line-height:1.5}.actions{gap:9px}.field{margin-bottom:15px}label{font-size:12px;letter-spacing:.015em;color:#42566e}
+@media(max-width:700px){
+ header{padding:17px 16px 19px}.brand{gap:12px}.brand-logo{width:54px;height:54px;border-radius:14px;padding:3px}.brand h1{font-size:18px;line-height:1.2}.brand p{font-size:11px;line-height:1.35;max-width:250px}
+ .wrap{margin:17px auto;padding:0 12px}.topline{align-items:flex-start}.topline h2{font-size:21px}.topline>.actions{width:100%;display:flex;flex-wrap:wrap}.topline>.actions button{flex:1 1 auto;font-size:12px;padding:10px 11px}
+ .stats{margin:15px 0;gap:9px}.stat{padding:13px 12px 13px 15px;border-radius:14px}.stat strong{font-size:25px}.stat span{font-size:11px}
+ .panel{padding:14px;border-radius:16px;margin:15px 0}.filters{padding:12px;border-radius:15px;gap:9px}.filters input,.filters select{min-width:100%;font-size:14px}
+ .calendar-head{gap:10px}.calendar-head>div:first-child{width:100%}.calendar-head .actions{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;width:100%}.calendar-head .actions button{padding:9px 7px;font-size:11px}.calendar-title{font-size:15px;white-space:nowrap}.calendar-grid{gap:4px}.calendar-weekday{padding:8px 1px;font-size:10px;border-radius:8px}.calendar-day{height:55px;min-height:55px;padding:5px 1px;border-radius:9px;gap:3px}.calendar-day>span:first-child{font-size:14px}.calendar-day .calendar-holiday{font-size:8px}.calendar-count{font-size:8px!important}.calendar-legend{gap:8px 11px;font-size:10px}.calendar-legend span{gap:4px}
+ .event{padding:15px;border-radius:15px}.event h3{font-size:16px}.details{font-size:13px;gap:7px}.eventfoot button{flex:1 1 auto}.empty{padding:25px 16px}
+ button,.btn{border-radius:11px}.actions button{max-width:100%}.modal{padding:12px}.modalbox{padding:20px;border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Identidade final: splash, navegação e perfil */
+#appSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(145deg,#082b50,#126fa8);color:#fff;transition:opacity .45s ease,visibility .45s ease}
+#appSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-inner{text-align:center;padding:28px;animation:splashIn .65s ease both}.splash-logo{width:116px;height:116px;object-fit:contain;border-radius:28px;padding:9px;background:#ffffff16;border:1px solid #ffffff38;box-shadow:0 15px 35px #00172e55}.splash-inner h2{font-size:23px;line-height:1.2;margin:20px 0 6px;color:#fff}.splash-inner p{margin:0;color:#d9edff;font-size:13px;letter-spacing:.04em}.splash-line{height:3px;width:52px;background:#f2a23a;border-radius:5px;margin:22px auto 0}
+@keyframes splashIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+#profileBar{display:none;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 14px;margin:0 0 16px;box-shadow:0 5px 18px #123b640b}
+#profileBar.visible{display:flex}.profile-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:linear-gradient(145deg,#0c477b,#1685c0);color:white;display:grid;place-items:center;font-weight:900;font-size:17px}.profile-copy{min-width:0;flex:1}.profile-copy strong{display:block;color:var(--navy);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-copy span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.profile-actions{display:flex;gap:6px;align-items:center}.profile-actions button{padding:8px 10px;font-size:12px}
+#bottomNav{display:none;position:fixed;z-index:50;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border:1px solid #dce6f0;border-radius:20px;box-shadow:0 10px 35px #092d5230;padding:7px;grid-template-columns:repeat(4,1fr);gap:4px}
+#bottomNav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:#718096;font-size:10px;font-weight:800;padding:7px 3px;border-radius:13px}#bottomNav a span:first-child{font-size:19px;line-height:1.1}#bottomNav a.active{background:#eaf3fb;color:#0d568c}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:700px){#bottomNav{display:grid}.wrap{padding-bottom:92px}footer{padding-bottom:110px}.profile-actions #logoutBtn{display:block!important}}
+
+
+/* Cartões detalhados dos ensaios — apresentação inspirada na prévia */
+.event{overflow:hidden;padding:0;border-radius:22px;border-color:#dce7f2;box-shadow:0 8px 24px #123b6412}
+.event-detail-banner{display:flex;align-items:center;gap:12px;padding:15px 18px;background:linear-gradient(115deg,#0b3766,#126eaa);color:#fff}
+.event-detail-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:24px}
+.event-church-thumb{width:68px;height:68px;flex:0 0 68px;border:2px solid #ffffffb8;border-radius:15px;object-fit:cover;cursor:zoom-in;box-shadow:0 3px 12px #001b3540;background:#ffffff20}
+.photo-viewer{position:fixed;inset:0;z-index:120;background:#06182eeF;display:flex;align-items:center;justify-content:center;padding:20px}
+.photo-viewer.hidden{display:none}
+.photo-viewer img{max-width:min(100%,1000px);max-height:88vh;object-fit:contain;border-radius:16px;box-shadow:0 18px 60px #0008}
+.photo-viewer button{position:absolute;top:18px;right:18px;background:#fff;color:#123b64;border:0;border-radius:50%;width:44px;height:44px;font-size:26px;cursor:pointer}
+@media(max-width:700px){.event-church-thumb{width:58px;height:58px;flex-basis:58px;border-radius:13px}}
+.event-detail-banner h3{color:#fff!important;margin:0!important;font-size:18px!important}
+.event-detail-body{padding:14px 18px 16px}
+.event-info-row{display:grid;grid-template-columns:42px minmax(0,1fr);gap:11px;align-items:center;padding:10px 0;border-bottom:1px solid #e8eef5}
+.event-info-row:last-child{border-bottom:0}
+.event-info-icon{width:40px;height:40px;border-radius:12px;background:#eaf3fc;color:#12558b;display:grid;place-items:center;font-size:19px}
+.event-info-label{display:block;color:#718096;font-size:12px;font-weight:700;margin-bottom:2px}
+.event-info-value{display:block;color:#142e50;font-size:15px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.event-info-sub{display:block;color:#63758a;font-size:13px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.event-photo{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:15px;margin:14px 0 4px}
+.event-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.event-extra span{background:#f1f6fb;border:1px solid #e3ebf4;color:#40566f;padding:7px 10px;border-radius:10px;font-size:12px}
+.event-detail-body .eventfoot{margin-top:14px;padding-top:13px}
+@media(max-width:700px){.event{border-radius:19px}.event-detail-banner{padding:13px 15px}.event-detail-body{padding:11px 15px 14px}.event-info-row{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:9px 0}.event-info-icon{width:36px;height:36px;font-size:17px}.event-info-value{font-size:14px}.event-photo{max-height:200px}}
+
+
+/* Painel inicial atualizado para leitura rápida no celular */
+.home-highlights{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 14px}
+.highlight-card{min-width:0;border:1px solid #d8e7f5;border-radius:20px;padding:18px;background:linear-gradient(145deg,#fff,#f6fbff);box-shadow:0 7px 22px #123b6410}
+.highlight-card.next-card{background:linear-gradient(145deg,#eaf5ff,#dceeff);border-color:#b9d9f6}
+.highlight-heading{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.highlight-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#e6f1fb;color:#104c7b;font-size:25px;font-weight:800}
+.next-card .highlight-icon{background:#fff;color:#1267a3}
+.highlight-heading strong{display:block;color:#12395f;font-size:18px;letter-spacing:-.02em}
+.highlight-heading small{display:block;color:#63758b;font-size:12px;margin-top:3px;text-transform:capitalize}
+.highlight-message{font-size:16px;line-height:1.45;font-weight:700;color:#18334f}
+.today-card .highlight-message{background:#e8f7ef;border-radius:12px;padding:13px;color:#24583e;font-weight:600}
+.highlight-meta{font-size:13px;color:#52677e;margin-top:7px;line-height:1.4}
+.quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.quick-action{min-height:105px;border:1px solid #dce7f2;border-radius:18px;background:#fff;color:#12395f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:800;box-shadow:0 5px 16px #123b640c}
+.quick-action span:first-child{font-size:27px;line-height:1}
+.quick-action.primary{background:linear-gradient(145deg,#0b477d,#126eaa);color:#fff;border-color:#0b477d}
+@media(max-width:700px){.home-highlights{grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.highlight-card{padding:12px;border-radius:15px}.highlight-heading{gap:7px;margin-bottom:10px}.highlight-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:20px}.highlight-heading strong{font-size:14px}.highlight-heading small{font-size:10px}.highlight-message{font-size:13px}.today-card .highlight-message{padding:9px;font-size:12px}.highlight-meta{font-size:11px}.quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0}.quick-action{min-height:78px;border-radius:13px;padding:8px 3px;font-size:10px;gap:6px}.quick-action span:first-child{font-size:21px}}
+@media(max-width:380px){.home-highlights{grid-template-columns:1fr}.quick-action{font-size:9px}}
+
+
+/* ===== Identidade visual aprovada: azul-marinho, dourado e branco ===== */
+:root{--navy:#061f43;--blue:#0b3766;--teal:#c99a37;--orange:#d9a43d;--bg:#f4f6fb;--ink:#111d35;--line:#dce3ef}
+body{background:linear-gradient(180deg,#edf2fa 0%,#f8f9fc 52%,#edf2fa 100%);color:#111d35}
+.premium-header{padding:22px max(18px,calc((100% - 1160px)/2));background:radial-gradient(circle at 85% 15%,#1c477a 0,transparent 32%),linear-gradient(120deg,#041a38,#082d59 58%,#0b3766);border-bottom:5px solid #d7a43e;box-shadow:0 10px 30px #061f4330}
+.premium-header-inner{max-width:1160px;margin:auto}.premium-header .brand{gap:17px;min-height:94px}
+.premium-header .brand-logo{width:82px;height:82px;padding:5px;border:1px solid #d9b45e88;background:#ffffff12;border-radius:18px}
+.premium-header .brand h1{font-family:Georgia,serif;font-size:clamp(23px,4vw,36px);color:#fff;letter-spacing:-.025em}
+.premium-header .brand p{color:#e7d6ae;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.brand-kicker{font-size:10px;letter-spacing:.2em;color:#e2bd69;font-weight:800;margin-bottom:5px}
+.music-mark{margin-left:auto;color:#e5b84f;font-family:Georgia,serif;font-size:72px;line-height:1;text-shadow:0 2px 18px #d9a43d55}
+.wrap{max-width:1160px;margin:22px auto;padding:0 20px}
+.welcome-panel{display:flex;align-items:center;gap:18px;padding:20px 22px;margin:8px 0 18px;border-radius:20px;background:linear-gradient(110deg,#fff 0%,#f8faff 68%,#edf2fb 100%);border:1px solid #e2e7f0;box-shadow:0 8px 24px #061f4310;position:relative;overflow:hidden}
+.welcome-panel:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #d6b05d55;border-radius:50%;right:-65px;top:-100px;box-shadow:0 0 0 24px #d6b05d12,0 0 0 48px #d6b05d0c}
+.welcome-symbol{width:64px;height:64px;flex:0 0 64px;border-radius:18px;background:linear-gradient(145deg,#e7bd62,#b77d20);color:#fff;display:grid;place-items:center;font-size:36px;box-shadow:0 6px 15px #a8782433}
+.welcome-panel h2{font-family:Georgia,serif;font-style:italic;font-size:clamp(25px,4vw,36px);margin:0 0 4px;color:#0a2348}
+.welcome-panel p{margin:0;color:#26344c;font-size:15px;line-height:1.4}
+.home-highlights{gap:14px;margin:0 0 18px}
+.highlight-card{border-radius:18px;border:1px solid #dce3ef;background:#fff;box-shadow:0 6px 20px #071e4010;padding:17px}
+.highlight-card.next-card{background:linear-gradient(145deg,#fff,#fff8e9);border-color:#e6c77f}
+.highlight-heading{border-radius:12px;margin:-17px -17px 14px;padding:12px 15px;background:linear-gradient(110deg,#06234a,#0b4274);color:white}
+.next-card .highlight-heading{background:linear-gradient(110deg,#e4b34e,#f4d68f);color:#17213a}
+.highlight-heading strong,.highlight-heading small{color:inherit}
+.highlight-icon{background:#ffffff18;color:#f2c65f}.next-card .highlight-icon{background:#ffffff80;color:#17213a}
+.highlight-message{color:#14213b;font-size:15px}
+.highlight-meta{color:#6b7280}
+.stats{margin:0 0 18px}.stat{border-radius:15px}
+.quick-actions{gap:11px}.quick-action{background:linear-gradient(145deg,#08264e,#061c3c)!important;color:#fff!important;border:1px solid #d5a441!important;border-bottom:3px solid #d5a441!important;border-radius:17px!important;box-shadow:0 6px 14px #071e4020!important}
+.quick-action span:first-child{color:#f2c65f}
+.filters{border-radius:16px;box-shadow:0 5px 18px #071e400d}
+.church-gallery-section{margin:18px 0 22px;padding:17px;border-radius:21px;background:linear-gradient(115deg,#fff,#f4f7fc);border:1px solid #dce4ef;box-shadow:0 7px 22px #071e4010}
+.gallery-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.gallery-eyebrow{font-size:10px;letter-spacing:.17em;font-weight:900;color:#ad7c27}
+.gallery-heading h3{font-family:Georgia,serif;font-size:24px;color:#0a2348;margin:3px 0 0}
+.gallery-heading h3 span{font-family:inherit;font-size:15px;font-weight:500;color:#59667a}
+.gallery-pin{font-size:34px;color:#c4922f}
+.gallery-search-row{display:flex;gap:10px;align-items:center;padding:11px 13px;margin-bottom:13px;border:1px solid #dbe3ee;border-radius:12px;background:#f9fbfe;color:#526178;font-size:12px}
+.gallery-search-row span:first-child{font-size:25px;color:#0a2348}
+.church-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.church-tile{position:relative;overflow:hidden;border:1px solid #dce3ef;border-radius:15px;background:#fff;box-shadow:0 4px 12px #061f430d}
+.church-tile>img,.church-placeholder{display:block;width:100%;height:132px;object-fit:cover;background:linear-gradient(135deg,#e5edf7,#f8f9fc)}
+.church-placeholder{display:grid;place-content:center;text-align:center;color:#9a762e;gap:3px}.church-placeholder span{font-size:40px}.church-placeholder small{font-size:10px;color:#758197}
+.church-tile-copy{display:grid;gap:3px;padding:10px 42px 11px 11px}
+.church-tile-copy strong{font-size:13px;color:#0b2a51;line-height:1.25}
+.church-tile-copy span{font-size:11px;color:#68778b}
+.church-map-link{position:absolute;right:8px;bottom:9px;width:30px;height:30px;padding:0;border-radius:50%;background:#f6e4b7;color:#6c4b12;font-size:19px}
+.gallery-more{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:13px;border:1px solid #d2a044;background:linear-gradient(110deg,#e4b34e,#f2d18a);color:#17213a;border-radius:12px;font-weight:900}
+.gallery-more span{font-size:22px}
+#bottomNav{grid-template-columns:repeat(3,1fr);background:linear-gradient(120deg,#041a38,#082d59);border:1px solid #d6a33e;border-radius:23px;padding:8px;box-shadow:0 10px 34px #041a3850}
+#bottomNav a{color:#e3e8f1;font-size:10px;padding:8px 2px}
+#bottomNav a span:first-child{font-size:22px;color:#fff}
+#bottomNav a.active{background:#ffffff15;color:#f2c65f}
+#bottomNav a.active span:first-child{color:#f2c65f}
+#bottomNav a[data-nav="adminPanel"]{ }
+@media(max-width:700px){
+ .premium-header{padding:17px 17px 19px}.premium-header .brand{gap:12px;min-height:74px}
+ .premium-header .brand-logo{width:62px;height:62px;border-radius:14px}
+ .premium-header .brand h1{font-size:22px;line-height:1.12}.premium-header .brand p{font-size:10px;margin-top:5px}
+ .brand-kicker{font-size:8px;letter-spacing:.12em}.music-mark{font-size:48px}
+ .wrap{padding:0 13px;margin:15px auto}
+ .welcome-panel{padding:16px 15px;gap:13px;border-radius:17px}
+ .welcome-symbol{width:52px;height:52px;flex-basis:52px;font-size:30px;border-radius:15px}
+ .welcome-panel h2{font-size:27px}.welcome-panel p{font-size:13px}
+ .home-highlights{gap:9px}.highlight-card{padding:12px;border-radius:16px}
+ .highlight-heading{margin:-12px -12px 11px;padding:10px;border-radius:11px;gap:7px}
+ .highlight-heading strong{font-size:14px}.highlight-heading small{font-size:10px}
+ .highlight-icon{width:32px;height:32px;flex-basis:32px;font-size:20px}
+ .highlight-message{font-size:13px;line-height:1.35}.highlight-meta{font-size:11px}
+ .church-gallery-section{padding:13px;border-radius:17px}
+ .gallery-heading h3{font-size:21px}.gallery-search-row{font-size:11px}
+ .church-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .church-tile>img,.church-placeholder{height:105px}
+ #bottomNav{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));gap:2px}
+ #bottomNav a{font-size:9px;padding:7px 1px}
+ #bottomNav a span:first-child{font-size:20px}
+}
+@media(min-width:701px){#bottomNav{display:none}}
+
+
+
+/* Painel inteligente, filtros avançados e gestão de usuários */
+.smart-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.smart-kpi{background:linear-gradient(145deg,#fff,#f7f9fd);border:1px solid #e1c77f;border-radius:16px;padding:14px;box-shadow:0 5px 16px #0b2a5010;min-width:0}
+.smart-kpi .kpi-top{display:flex;align-items:center;gap:9px;color:#526078;font-size:12px;font-weight:700}
+.smart-kpi .kpi-icon{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#f5d889,#d9a83e);color:#082b55;display:grid;place-items:center;font-size:19px}
+.smart-kpi strong{display:block;color:#09284f;font-size:27px;line-height:1.2;margin-top:8px}
+.smart-kpi small{color:#667085;font-size:11px}
+.smart-summary{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-bottom:18px}
+.smart-box{background:#fff;border:1px solid #dce4ef;border-radius:18px;padding:16px;box-shadow:0 6px 20px #071e4010;min-width:0}
+.smart-box h3{font-size:17px;margin:0 0 13px;color:#0a2c56}
+.month-bars{height:125px;display:flex;align-items:end;gap:7px;padding:8px 2px 0;border-bottom:1px solid #dce4ef}
+.month-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px}
+.month-bar i{display:block;width:min(100%,24px);min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e9c15e,#0b4779)}
+.month-bar span{font-size:10px;color:#667085}
+.smart-status{display:grid;gap:10px}
+.status-line{display:grid;grid-template-columns:92px 1fr 32px;gap:8px;align-items:center;font-size:12px;color:#475467}
+.status-track{height:9px;background:#edf1f6;border-radius:20px;overflow:hidden}.status-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#e9bd58,#0d4776)}
+.calendar-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0;padding:13px;background:#f4f7fb;border:1px solid #dfe7f1;border-radius:14px}
+.calendar-filters label,.user-filters label{display:grid;gap:5px;color:#41516a;font-size:11px;font-weight:800}
+.calendar-filters select,.user-filters select,.user-filters input{width:100%;min-width:0;border:1px solid #cbd6e5;border-radius:10px;padding:10px;background:#fff;color:#132b4c;font:inherit}
+.user-toolbar{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin:14px 0}
+.user-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.user-stat{border:1px solid #dce4ef;background:linear-gradient(145deg,#fff,#f2f6fb);border-radius:13px;padding:11px;text-align:center;color:#59677c;font-size:12px}
+.user-stat strong{display:block;font-size:22px;color:#092d58}
+.user-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px;border:1px solid #dce4ef;border-radius:14px;background:#fff;margin:9px 0;box-shadow:0 4px 12px #0b2a5008}
+.user-card-main{display:flex;align-items:center;gap:11px;min-width:0}.user-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dcecff,#a9c8e8);color:#092d58;font-weight:900}
+.user-card-name{font-weight:800;color:#102b50;overflow-wrap:anywhere}.user-card-email{font-size:12px;color:#718096;overflow-wrap:anywhere}.user-card-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:end}
+.access-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.access-guide>div{background:#f5f8fc;border:1px solid #e0e7f0;border-radius:12px;padding:12px;font-size:12px;color:#536176}.access-guide strong{display:block;color:#0a2d58;margin-bottom:4px}
+@media(max-width:760px){.smart-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.smart-kpi{padding:11px}.smart-kpi strong{font-size:24px}.smart-summary{grid-template-columns:1fr}.calendar-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.user-toolbar{grid-template-columns:1fr 1fr}.user-toolbar input{grid-column:1/-1}.access-guide{grid-template-columns:1fr}}
+@media(max-width:390px){.calendar-filters{gap:7px;padding:9px}.calendar-filters select{padding:9px 6px;font-size:12px}.user-toolbar{grid-template-columns:1fr}.user-toolbar input{grid-column:auto}.user-stats{gap:6px}.user-stat{padding:8px 4px}.user-card{grid-template-columns:1fr}.user-card-actions{justify-content:flex-start}}
+
+</style>
 </head>
 <body>
-<section id="loginCard" class="card login">
-  <img class="brand-logo login-logo" src="./ccb-itabaiana.jpg" alt="Congregação Cristã no Brasil — Itabaiana">
-  <h1>TRIAGEM MUSICAL</h1><p>Departamento Musical</p>
-  <form id="loginForm"><label>E-mail<input id="email" type="email" required autocomplete="username"></label><label>Senha<input id="password" type="password" required autocomplete="current-password"></label><button type="submit">Entrar</button><button type="button" id="forgotPasswordBtn" class="linkBtn">Esqueci minha senha</button><div id="loginMsg" class="msg"></div></form>
-  <div id="forgotBox" class="forgotBox" hidden><h3>Recuperar senha</h3><p>Informe seu e-mail cadastrado. Você receberá um link para criar uma nova senha.</p><form id="forgotForm"><label>E-mail<input id="forgotEmail" type="email" required autocomplete="email"></label><div class="actions"><button type="submit">Enviar link</button><button type="button" id="cancelForgot" class="secondary">Cancelar</button></div></form><div id="forgotMsg" class="msg"></div></div>
-</section>
-<section id="app" hidden>
-<header class="topbar"><div class="brand-heading"><img class="brand-logo app-logo" src="./ccb-itabaiana.jpg" alt="Congregação Cristã no Brasil — Itabaiana"><div><h1>TRIAGEM MUSICAL</h1><span id="who"></span></div></div><button id="logout" class="secondary">Sair</button></header>
-<nav id="nav" class="nav"><button data-page="dashboard">Dashboard</button><button data-page="triagem">Triagem</button><button data-page="quantitativo">Quantitativo Geral</button><button data-page="folder">Folder</button><button data-page="admin" id="adminNav" hidden>Usuários</button><button data-page="historico" id="historyNav" hidden>Histórico</button><button data-page="conta" id="accountNav">Minha conta</button></nav>
-<main>
-<section id="page-dashboard" class="page">
-  <div class="titleRow"><div><h2>Dashboard</h2><p>Resumo dos dados da triagem.</p></div><button id="dashRefresh" class="secondary">Atualizar</button></div>
-  <div class="cards"><div class="metric"><span>Total Músicos</span><strong id="mMusicos">0</strong></div><div class="metric"><span>Total Organistas</span><strong id="mOrganistas">0</strong></div><div class="metric"><span>Total Músicos e Organistas</span><strong id="mMusOrg">0</strong></div><div class="metric"><span>Total Ministério</span><strong id="mMinisterio">0</strong></div><div class="metric"><span>Total Localidades</span><strong id="mLocalidades">0</strong></div><div class="metric"><span>Total Localidades — Irmãs e Irmãos</span><strong id="mIrmaos">0</strong></div><div class="metric highlight"><span>Total Geral</span><strong id="mGeral">0</strong></div></div>
-  <section class="card"><h3>Visão rápida</h3><div id="quick" class="quick"></div></section>
-</section>
-<section id="page-triagem" class="page" hidden>
-  <div class="titleRow">
-    <div><h2>Triagem</h2><p>Informe as quantidades. As alterações continuam sendo salvas automaticamente.</p></div>
-    <div class="triagemTopActions">
-      <button id="saveTriagem">Salvar alterações</button>
-      <button id="zeroTriagem" class="danger">Zerar todos os campos</button>
+<div id="churchPhotoViewer" class="photo-viewer hidden" role="dialog" aria-modal="true" aria-label="Foto da igreja" onclick="if(event.target===this)closeChurchPhoto()"><button type="button" aria-label="Fechar foto" onclick="closeChurchPhoto()">×</button><img id="churchPhotoLarge" src="" alt="Foto da igreja ou congregação" decoding="async"></div>
+<div id="appSplash" aria-label="Carregando Agenda de Ensaios Musicais"><div class="splash-inner"><img class="splash-logo" src="./logo-agenda.png" alt="Agenda de Ensaios Musicais" decoding="async" fetchpriority="high" onerror="this.style.display='none'"><h2>Agenda de Ensaios<br>Musicais</h2><p>ITABAIANA E REGIÃO</p><div class="splash-line"></div></div></div>
+<header id="home" class="premium-header">
+  <div class="premium-header-inner">
+    <div class="brand">
+      <img class="brand-logo" src="./logo-agenda.png" alt="Logo Agenda de Ensaios Musicais" decoding="async" fetchpriority="high" onerror="this.style.display='none'">
+      <div><h1>Agenda de Ensaios Musicais</h1><p>Itabaiana e Região</p></div>
+      <div class="music-mark" aria-hidden="true">𝄞</div>
     </div>
   </div>
-  <section class="card dateSaveCard">
-    <div class="dateSaveGrid">
-      <label>Data do registro
-        <input id="triagemDate" type="date">
-      </label>
-      <div class="dateSaveActions">
-        <button id="saveByDate">Salvar por data</button>
-        <button id="loadByDate" class="secondary">Carregar data</button>
-      </div>
+</header>
+<main class="wrap">
+  <section id="profileBar" aria-live="polite"><div class="profile-avatar" id="profileAvatar">U</div><div class="profile-copy"><strong id="profileName">Usuário</strong><span id="profileRole">Acesso conectado</span></div><div class="profile-actions"><button type="button" class="secondary" id="profileSettingsBtn" title="Configurações da conta">⚙️ Conta</button><button type="button" class="danger hidden" id="profileLogoutBtn">Sair</button></div></section>
+  <div class="topline" id="upcomingSection"><div><h2>Próximos ensaios</h2><div class="muted" style="font-size:13px;margin-top:5px">A agenda é organizada pela data e horário mais próximos.</div></div><div class="actions"><button class="secondary" id="notifyBtn">🔔 Ativar lembretes</button><button class="secondary hidden" id="reportsBtn">📊 Relatórios</button><button class="secondary hidden" id="auditBtn">🕘 Histórico</button><button class="secondary hidden" id="approvalsBtn">📥 Aprovações <span id="approvalBadge">0</span></button><button class="secondary hidden" id="usersBtn">👥 Controle de usuários</button><button class="secondary" id="loginBtn">🔒 Acessar área do administrador</button><button class="danger hidden" id="logoutBtn">Sair</button></div></div>
+  <section class="welcome-panel" aria-label="Boas-vindas">
+    <div class="welcome-symbol" aria-hidden="true">♫</div>
+    <div><h2>Bem-vindo!</h2></div>
+  </section>
+  <section class="home-highlights" aria-label="Resumo dos ensaios">
+    <article class="highlight-card today-card"><div class="highlight-heading"><span class="highlight-icon">▦</span><div><strong>Ensaios do dia</strong><small id="todayDateLabel"></small></div></div><div class="highlight-message" id="todayHighlight">Carregando agenda...</div></article>
+    <article class="highlight-card next-card"><div class="highlight-heading"><span class="highlight-icon">♫</span><div><strong>Próximo ensaio</strong><small id="nextHighlightDate">Consultando agenda</small></div></div><div class="highlight-message" id="nextHighlight">Carregando próximo ensaio...</div><div class="highlight-meta" id="nextHighlightMeta"></div></article>
+  </section>
+  <section class="stats">
+    <div class="stat"><strong id="todayCount">0</strong><span>Ensaios hoje</span></div>
+    <div class="stat"><strong id="next8Count">0</strong><span>Ensaios nos próximos 8 dias</span></div>
+  </section>
+  <section aria-label="Painel inteligente de ensaios">
+    <div class="topline" style="margin:4px 0 10px"><div><h3 style="margin:0;color:var(--navy)">Painel inteligente</h3><div class="muted" style="font-size:12px">Indicadores atualizados com os ensaios cadastrados.</div></div><span class="pill">Resumo da agenda</span></div>
+    <div class="smart-dashboard">
+      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">♫</span>Total de ensaios</div><strong id="smartTotal">0</strong><small>Sem cancelados</small></article>
+      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">✓</span>Realizados</div><strong id="smartDone">0</strong><small>Concluídos</small></article>
+      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">◷</span>Pendentes</div><strong id="smartPending">0</strong><small>Agendados</small></article>
+      <article class="smart-kpi"><div class="kpi-top"><span class="kpi-icon">♧</span>Localidades</div><strong id="smartCities">0</strong><small>Cidades com ensaios</small></article>
     </div>
-    <div id="dateSaveMsg" class="msg"></div>
-    <small>Você pode salvar uma fotografia dos quantitativos para cada data. Zerar os campos altera apenas os quantitativos atuais; os registros salvos por data permanecem.</small>
+    <div class="smart-summary">
+      <article class="smart-box"><h3>Ensaios por mês</h3><div class="month-bars" id="smartMonthBars" aria-label="Gráfico de ensaios por mês"></div></article>
+      <article class="smart-box"><h3>Status dos ensaios</h3><div class="smart-status" id="smartStatus"><div class="muted">Carregando indicadores...</div></div></article>
+    </div>
   </section>
-  <div class="triagemSaveBar"><div id="triagemMsg" class="msg"></div><span id="autoSaveStatus" class="autoSaveStatus saved">✓ Salvo automaticamente</span></div>
-  <div id="triagemGrid" class="triagemGrid"></div>
-</section>
-<section id="page-quantitativo" class="page" hidden>
-  <div class="titleRow"><div><h2>Quantitativo Geral</h2><p>Informações do ensaio e totais calculados automaticamente.</p></div><button id="saveInfo">Salvar informações</button></div>
-  <section class="card"><div class="grid"><label>Título do ensaio<input id="q_titulo"></label><label>Data/local<input id="q_data"></label><label>Ancião<input id="q_anciao"></label><label>Palavra<input id="q_palavra"></label><label>Encarregados<input id="q_encarregados"></label><label>Regência<input id="q_regencia"></label></div><div id="qMsg" class="msg"></div></section>
-  <section class="card"><h3>MINISTÉRIO</h3><div id="minTable"></div></section>
-  <section class="card"><h3>MÚSICOS E ORGANISTAS</h3><div id="musTable"></div></section>
-</section>
-<section id="page-folder" class="page" hidden>
-  <div class="titleRow"><div><h2>Folder</h2><p>Resumo no formato da planilha para conferência e impressão.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="printFolder">Imprimir</button><button id="printFolder2" class="secondary">Imprimir 2 — A4 Retrato</button></div></div>
-  <section class="folder card" id="folderContent"></section>
-</section>
-<section id="page-admin" class="page" hidden>
-  <div class="titleRow"><div><h2>Gerenciar usuários</h2><p>Gerencie nomes, perfis e acesso dos usuários.</p></div><button id="newUserBtn">+ Novo usuário</button></div>
-  <section id="newUserBox" class="card" hidden><h3>Novo usuário</h3><form id="newUserForm" class="grid"><label>Nome<input id="newName" required></label><label>E-mail<input id="newEmail" type="email" required></label><label>Senha<input id="newPassword" type="password" minlength="6" required></label><label>Perfil<select id="newProfile"><option value="usuario">Usuário</option><option value="ii">Perfil II</option><option value="administrador">Administrador</option></select></label><div class="actions"><button>Criar usuário</button><button type="button" id="cancelNew" class="secondary">Cancelar</button></div></form><div id="newMsg" class="msg"></div></section>
-  <section id="editUserBox" class="card" hidden><h3>Editar usuário</h3><form id="editUserForm" class="grid"><input type="hidden" id="editUserId"><label>Nome<input id="editUserName" required></label><label>E-mail<input id="editUserEmail" disabled></label><label>Perfil<select id="editUserProfile"><option value="usuario">Usuário</option><option value="ii">Perfil II</option><option value="administrador">Administrador</option></select></label><div class="actions"><button type="submit">Salvar alterações</button><button type="button" id="cancelEdit" class="secondary">Cancelar</button></div></form><div id="editMsg" class="msg"></div></section><section class="card"><div class="titleRow compact"><h3>Usuários cadastrados</h3><button id="refresh" class="secondary">Atualizar</button></div><div class="tableWrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Ação</th></tr></thead><tbody id="usersBody"></tbody></table></div></section>
-</section>
-<section id="page-conta" class="page" hidden>
-  <div class="titleRow"><div><h2>Minha conta</h2><p>Altere sua senha de acesso ao sistema.</p></div></div>
-  <section id="recoveryCard" class="card" hidden><h3>Redefinir senha</h3><p>Você entrou pelo link de recuperação. Digite sua nova senha.</p><form id="recoveryForm" class="grid"><label>Nova senha<input id="recoveryPassword" type="password" autocomplete="new-password" minlength="6" required></label><label>Confirmar nova senha<input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="6" required></label><div class="actions"><button type="submit">Salvar nova senha</button></div></form><div id="recoveryMsg" class="msg"></div></section>
-  <section class="card accountCard">
-    <h3>Alterar senha</h3>
-    <form id="changePasswordForm" class="grid">
-      <label>Senha atual<input id="currentPassword" type="password" autocomplete="current-password" minlength="6" required></label>
-      <label>Nova senha<input id="newPasswordAccount" type="password" autocomplete="new-password" minlength="6" required></label>
-      <label>Confirmar nova senha<input id="confirmPasswordAccount" type="password" autocomplete="new-password" minlength="6" required></label>
-      <div class="actions"><button type="submit">Alterar senha</button></div>
+  <section class="quick-actions" aria-label="Acesso rápido">
+    <button type="button" class="quick-action primary" id="quickNewEvent"><span>＋</span><span>Novo ensaio</span></button>
+    <a class="quick-action" href="#calendarPanel"><span>▦</span><span>Agenda</span></a>
+    <a class="quick-action" href="#eventList"><span>☷</span><span>Lista</span></a>
+    <button type="button" class="quick-action" id="quickReports"><span>▥</span><span>Relatórios</span></button>
+  </section>
+  <section class="panel" id="calendarPanel">
+    <div class="calendar-head"><div><h3 style="margin:0 0 4px">Calendário de ensaios</h3><div class="muted" style="font-size:12px">Toque em um dia destacado para consultar os ensaios.</div></div><div class="actions"><button type="button" class="secondary" id="calendarPrev">‹ Anterior</button><span class="calendar-title" id="calendarMonthLabel"></span><button type="button" class="secondary" id="calendarNext">Próximo ›</button></div></div>
+    <div class="calendar-filters" aria-label="Filtros do calendário">
+      <label>Mês<input id="calendarMonthFilter" type="month" aria-label="Escolher mês do calendário"></label>
+      <label>Localidade<select id="calendarCityFilter"><option value="">Todas</option></select></label>
+      <label>Responsável<select id="calendarResponsibleFilter"><option value="">Todos</option></select></label>
+      <label>Situação<select id="calendarStatusFilter"><option value="all">Todas</option><option value="agendado">Agendados</option><option value="realizado">Realizados</option><option value="cancelado">Cancelados</option></select></label>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="calendar-legend"><span><i class="legend-color" style="background:#fff0ef;border-color:#d93025"></i> Feriado</span><span><i class="legend-color" style="background:#e8f7ed;border-color:#24945a"></i> Dia com ensaio</span><span><i class="legend-color" style="background:#fff7eb;border-color:#f2a33a"></i> Dia selecionado</span></div>
+    <div class="muted" id="calendarSelection" style="font-size:13px;margin-top:12px">Selecione um dia com ensaio para ver os detalhes na lista abaixo.</div>
+    <div class="actions" style="margin-top:10px"><button type="button" class="secondary" id="calendarClear">Limpar seleção</button></div>
+  </section>
+  <section class="filters" aria-label="Pesquisar e filtrar ensaios">
+    <input id="search" type="search" aria-label="Pesquisar por igreja, congregação, cidade, responsável ou endereço" placeholder="🔎 Pesquisar igreja, congregação, cidade ou endereço...">
+    <select id="cityFilter" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select>
+    <select id="periodFilter"><option value="next5" selected>Próximos 5 ensaios</option><option value="month">Ensaios deste mês</option><option value="all">Ver todos os ensaios</option><option value="past">Ensaios anteriores</option></select>
+  </section>
+  <div id="listHint" class="muted" style="font-size:13px;margin:-8px 2px 12px">Mostrando os próximos 5 ensaios. Use o filtro para ver os ensaios deste mês ou consultar toda a agenda.</div>
+<section class="panel" id="suggestionPanel">
+    <div class="topline"><div><h3 style="margin:0;color:var(--navy)">Enviar sugestão de ensaio</h3><div class="muted" style="font-size:13px;margin-top:5px">Envie os dados para análise. O ensaio só será publicado após aprovação.</div></div><span class="pill">PÚBLICO</span></div>
+    <div class="actions" style="margin-top:14px"><button type="button" class="orange" id="openSuggestionBtn">✉️ Enviar sugestão de ensaio</button></div>
+    <form id="suggestionForm" class="hidden">
+      <div class="formgrid" style="margin-top:15px">
+        <div class="field full"><label for="sTitulo">Nome do ensaio *</label><input id="sTitulo" required maxlength="120" placeholder="Ex.: Ensaio regional"></div>
+        <div class="field"><label for="sData">Data *</label><input id="sData" type="date" required></div>
+        <div class="field"><label for="sHora">Horário *</label><input id="sHora" type="time" required></div>
+        <div class="field"><label for="sResponsavel">Responsável pela parte musical *</label><input id="sResponsavel" required maxlength="120" placeholder="Nome do responsável"></div>
+        <div class="field"><label for="sWhatsapp">WhatsApp do responsável *</label><input id="sWhatsapp" required maxlength="25" placeholder="DDD + número"></div>
+        <div class="field"><label for="sCidade">Cidade *</label><input id="sCidade" required maxlength="80" placeholder="Ex.: Itabaiana"></div>
+        <div class="field"><label for="sIgreja">Nome da igreja / congregação *</label><input id="sIgreja" required maxlength="150" placeholder="Nome da igreja"></div>
+        <div class="field full"><label for="sEndereco">Endereço completo *</label><input id="sEndereco" required maxlength="250" placeholder="Rua, número, bairro e ponto de referência"></div>
+        <div class="field"><label for="sLocalidade">Localidade / salão</label><input id="sLocalidade" maxlength="120"></div>
+        <div class="field"><label for="sCodigo">Código da localidade</label><input id="sCodigo" maxlength="40" placeholder="Ex.: BR-23-0203"></div>
+        <div class="field"><label for="sBairro">Bairro</label><input id="sBairro" maxlength="100"></div>
+        <div class="field"><label for="sCep">CEP</label><input id="sCep" maxlength="12" placeholder="00000-000"></div>
+        <div class="field full"><label for="sObservacoes">Observações</label><textarea id="sObservacoes" maxlength="1000" placeholder="Informações adicionais sobre o ensaio"></textarea></div>
+      </div>
+      <div class="actions"><button type="submit" class="orange" id="sendSuggestionBtn">Enviar para aprovação</button><span class="muted" style="font-size:12px;align-self:center">Não é necessário criar uma conta.</span></div>
     </form>
-    <div id="passwordMsg" class="msg"></div>
   </section>
-</section>
-<section id="page-history" class="page" hidden style="display:none">
-  <div class="titleRow"><div><h2>Histórico de alterações</h2><p>Registro das alterações feitas pelos usuários.</p></div><button id="historyRefresh" class="secondary">Atualizar</button></div>
-  <section class="card"><div class="tableWrap"><table><thead><tr><th>Data/Hora</th><th>Usuário</th><th>Módulo</th><th>Item</th><th>Anterior</th><th>Novo</th></tr></thead><tbody id="historyBody"></tbody></table></div></section>
-</section>
-</main></section>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+  <section id="adminPanel" class="panel hidden">
+    <div class="topline"><div><h3 style="margin:0">Área de cadastro</h3><div class="muted" style="font-size:13px;margin-top:5px" id="staffRoleText">Cadastro de ensaios</div></div><span class="pill" id="staffRoleBadge">COLABORADOR</span></div>
+    <div class="actions" style="margin-top:14px"><button type="button" class="orange" id="toggleEventFormBtn">＋ Cadastrar novo ensaio</button></div>
+    <form id="eventForm" class="hidden">
+      <input type="hidden" id="eventId">
+      <div class="formgrid">
+        <div class="field full"><label for="titulo">Nome do ensaio *</label><input id="titulo" required placeholder="Ex.: Ensaio regional"></div>
+        <div class="field"><label for="data">Data *</label><input id="data" type="date" required></div>
+        <div class="field"><label for="hora">Horário *</label><input id="hora" type="time" required></div>
+        <div class="field full" id="recurrenceCard" style="background:#fff8eb;border:2px solid #f2a33a;border-radius:12px;padding:14px;margin:8px 0 16px">
+          <div style="font-size:15px;font-weight:800;color:#083b70;margin-bottom:10px">REPETIÇÃO DO ENSAIO</div>
+          <div class="field" style="margin-bottom:12px">
+            <label for="recurrenceInterval">Frequência — escolha uma opção</label>
+            <select id="recurrenceInterval" style="border:2px solid #f2a33a;font-weight:700">
+              <option value="1" selected>Mensal — todo mês</option>
+              <option value="2">Bimestral — a cada 2 meses</option>
+              <option value="3">Trimestral — a cada 3 meses</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:9px;font-weight:700"><input type="checkbox" id="repetirEnsaio" style="width:auto"> Ativar repetição automática usando a frequência selecionada</label>
+          <div id="recurrenceOptions" class="formgrid" style="margin-top:12px">
+            <div class="field"><label for="recurrenceOrdinal">Qual sábado/dia do mês?</label><select id="recurrenceOrdinal"><option value="1">1º</option><option value="2">2º</option><option value="3">3º</option><option value="4" selected>4º</option><option value="5">5º</option><option value="-1">Último</option></select></div>
+            <div class="field"><label for="recurrenceWeekday">Dia da semana</label><select id="recurrenceWeekday"><option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6" selected>Sábado</option></select></div>
+            <div class="field"><label for="recurrenceMonths">Por quanto tempo?</label><select id="recurrenceMonths"><option value="3">3 meses</option><option value="6">6 meses</option><option value="12" selected>12 meses</option><option value="18">18 meses</option><option value="24">24 meses</option></select></div>
+            <div class="field full"><small class="muted">Primeiro escolha Mensal, Bimestral ou Trimestral. Depois marque “Ativar repetição automática” para cadastrar todas as datas.</small></div>
+          </div>
+        </div>
+        <div class="field"><label for="responsavel">Responsável *</label><input id="responsavel" required placeholder="Nome de quem organiza"></div>
+        <div class="field"><label for="cidade">Cidade *</label><input id="cidade" required list="cityOptions" placeholder="Ex.: Itabaiana"><datalist id="cityOptions"></datalist></div>
+        <div class="field full"><label for="igrejaNome">Nome da igreja / congregação *</label><input id="igrejaNome" required placeholder="Nome da igreja ou congregação"></div>
+        <div class="field full"><label for="localidade">Localidade / salão (opcional)</label><input id="localidade" placeholder="Nome da localidade ou salão"></div>
+        <div class="field full"><label for="endereco">Endereço completo da igreja *</label><input id="endereco" required placeholder="Rua, número, bairro e ponto de referência"></div>
+        <div class="field"><label for="codigoLocalidade">Código da localidade</label><input id="codigoLocalidade" placeholder="Ex.: BR-23-0203"></div>
+        <div class="field"><label for="bairroIgreja">Bairro</label><input id="bairroIgreja" placeholder="Bairro"></div>
+        <div class="field"><label for="cepIgreja">CEP</label><input id="cepIgreja" placeholder="00000-000"></div>
+        <div class="field"><label for="whatsappIgreja">WhatsApp do responsável pela parte musical</label><input id="whatsappIgreja" placeholder="DDD + número"></div>
+        <div class="field full"><label for="cultosIgreja">Dias e horários dos cultos</label><textarea id="cultosIgreja" placeholder="Ex.: Qua 19:30 • Sáb 19:30"></textarea></div>
+        <div class="field"><label for="proximoCulto">Próximo culto</label><input id="proximoCulto" placeholder="Ex.: Hoje às 19:30"></div>
+        <div class="field"><label for="rjmIgreja">Horário de RJM</label><input id="rjmIgreja" placeholder="Ex.: Dom 09:30"></div>
+        <div class="field full"><label for="fotoIgreja">Foto da fachada da igreja</label><input id="fotoIgreja" type="file" accept="image/*"><small class="muted">Imagem JPG, PNG ou WEBP de até 5 MB.</small><div id="fotoIgrejaStatus" class="muted" style="font-size:12px"></div></div>
+        <div class="field full"><label for="observacoes">Observações do ensaio</label><textarea id="observacoes" placeholder="Orientações adicionais (opcional)"></textarea></div>
+      </div>
+      <div class="actions"><button type="submit" class="orange" id="saveBtn">Salvar ensaio</button><button type="button" class="secondary hidden" id="cancelEdit">Cancelar edição</button></div>
+    </form>
+    <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:15px">
+      <h3 style="font-size:15px">Adicionar cidade à lista</h3>
+      <div class="actions"><input id="newCity" placeholder="Nome da cidade" style="max-width:300px"><button type="button" class="secondary" id="addCityBtn">Adicionar cidade</button></div>
+    </div>
+    <div class="panel" id="approvalPanel" style="margin:20px 0 0;background:#fffaf1;border-color:#f1d7a7">
+      <div class="topline"><h3 style="margin:0">Ensaios aguardando aprovação</h3><span class="pill" id="suggestionCount">0 pendentes</span></div>
+      <div id="suggestionList" style="margin-top:12px"><div class="muted">Carregando solicitações...</div></div>
+    </div>
+  </section>
+  <section id="usersPanel" class="panel hidden">
+    <div class="topline"><h3>Gerenciar usuários</h3><button type="button" class="secondary" id="reloadUsersBtn">Atualizar lista</button></div>
+    <p class="muted" style="font-size:13px">Cadastre colaboradores e administradores. A criação é feita com segurança pelo Supabase; a chave administrativa nunca fica no navegador.</p>
+    <div class="user-stats"><div class="user-stat"><strong id="usersTotal">0</strong>Usuários</div><div class="user-stat"><strong id="usersAdmins">0</strong>Administradores</div><div class="user-stat"><strong id="usersCollaborators">0</strong>Colaboradores</div></div>
+    <div class="user-toolbar"><input id="userSearch" type="search" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuário"><select id="userRoleFilter" aria-label="Filtrar perfil"><option value="">Todos os perfis</option><option value="admin">Administradores</option><option value="colaborador">Colaboradores</option></select><select id="userStatusFilter" aria-label="Filtrar situação"><option value="">Todos os status</option><option value="active">Ativos</option><option value="blocked">Inativos</option></select></div>
+    <form id="userForm">
+      <div class="formgrid">
+        <div class="field"><label for="newUserName">Nome completo *</label><input id="newUserName" required maxlength="120"></div>
+        <div class="field"><label for="newUserEmail">E-mail *</label><input id="newUserEmail" type="email" required></div>
+        <div class="field"><label for="newUserPassword">Senha inicial *</label><input id="newUserPassword" type="password" minlength="8" required autocomplete="new-password"><small class="muted">Mínimo de 8 caracteres. Oriente o usuário a trocar a senha depois.</small></div>
+        <div class="field"><label for="newUserRole">Tipo de acesso</label><select id="newUserRole"><option value="colaborador">Colaborador</option><option value="admin">Administrador</option></select></div>
+      </div>
+      <div class="actions"><button type="submit" class="orange" id="createUserBtn">Cadastrar usuário</button></div>
+    </form>
+    <h3 style="font-size:16px;margin-top:22px">Usuários cadastrados</h3><div id="usersList" class="muted">Carregando usuários...</div>
+    <div class="access-guide"><div><strong>Administrador</strong>Acesso completo ao gerenciamento e aos cadastros.</div><div><strong>Colaborador</strong>Pode cadastrar ensaios, sem editar ou excluir registros existentes.</div></div>
+  </section>
+  <section id="reportsPanel" class="panel hidden">
+    <div class="topline"><h3>Relatórios da agenda</h3><button type="button" class="secondary" onclick="window.print()">Imprimir relatório</button></div>
+    <div class="formgrid">
+      <div class="field"><label for="reportMonth">Mês</label><input id="reportMonth" type="month"></div>
+      <div class="field"><label for="reportCity">Cidade</label><select id="reportCity"><option value="">Todas as cidades</option></select></div>
+    </div>
+    <div id="reportSummary" class="muted">Selecione um mês para consultar os ensaios.</div>
+    <div id="reportResults" class="grid" style="margin-top:12px"></div>
+  </section>
+  <section id="auditPanel" class="panel hidden"><div class="topline"><h3>Histórico de alterações</h3><button type="button" class="secondary" id="reloadAudit">Atualizar histórico</button></div><div id="auditList" class="muted">Carregando histórico...</div></section>
+  <section id="reminderBanner" class="panel hidden" style="border-left:5px solid var(--orange);background:#fffaf1">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div style="font-size:25px">🔔</div>
+      <div><strong style="color:#8a4b00">Atenção aos próximos ensaios</strong><div id="reminderText" class="muted" style="font-size:14px;margin-top:5px"></div></div>
+    </div>
+  </section>
+  <section id="eventList" class="grid"><div class="empty">Carregando agenda...</div></section>
+</main>
+
+<nav id="bottomNav" aria-label="Navegação principal"><a href="#home" class="active" data-nav="home"><span>⌂</span><span>Início</span></a><a href="#calendarPanel" data-nav="calendarPanel"><span>▦</span><span>Ensaios</span></a><a href="#eventList" data-nav="eventList"><span>☷</span><span>Lista</span></a></nav>
+<footer>Agenda de Ensaios Musicais • Itabaiana e Região</footer>
+<div id="loginModal" class="modal hidden"><div class="modalbox"><h3>Acesso do administrador</h3><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">Entrar</button><button type="button" class="secondary" id="closeLogin">Cancelar</button></div></form><p class="muted" style="font-size:12px;margin-bottom:0">O acesso é feito com o usuário criado no Supabase.</p></div></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+const SUPABASE_URL = "https://mkepamdmiwpuebharjuq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hhbDom6zoQkJ3VS1YtnKww_WHlm8pSc";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null, isAdmin = false, isCollaborator = false, events = [], cities = [];
+let calendarCursor = new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let selectedCalendarDate = "";
+let cachedUsers = [];
+function calendarFilteredEvents(){const city=$("calendarCityFilter")?.value||"",resp=$("calendarResponsibleFilter")?.value||"",status=$("calendarStatusFilter")?.value||"all";return events.filter(e=>(!city||String(e.cidades?.nome||"")===city)&&(!resp||String(e.responsavel||"")===resp)&&(status==="all"||e.status===status));}
+function populateCalendarFilters(){const city=$("calendarCityFilter"),resp=$("calendarResponsibleFilter");if(!city||!resp)return;const cv=city.value,rv=resp.value;const cityNames=[...new Set(events.map(e=>e.cidades?.nome).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));const names=[...new Set(events.map(e=>e.responsavel).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));city.innerHTML='<option value="">Todas</option>'+cityNames.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");resp.innerHTML='<option value="">Todos</option>'+names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");city.value=cv;resp.value=rv;}
+function renderSmartDashboard(){const valid=events.filter(e=>e.status!=="cancelado"),done=valid.filter(e=>e.status==="realizado").length,pending=valid.filter(e=>e.status==="agendado").length,citiesCount=new Set(valid.map(e=>e.cidades?.nome).filter(Boolean)).size;$("smartTotal").textContent=valid.length;$("smartDone").textContent=done;$("smartPending").textContent=pending;$("smartCities").textContent=citiesCount;const year=new Date().getFullYear();const months=Array.from({length:12},(_,i)=>({label:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"][i],count:valid.filter(e=>e.data_ensaio?.startsWith(`${year}-${String(i+1).padStart(2,"0")}`)).length}));const max=Math.max(1,...months.map(m=>m.count));$("smartMonthBars").innerHTML=months.map(m=>`<div class="month-bar" title="${m.label}: ${m.count}"><i style="height:${Math.max(3,m.count/max*100)}%"></i><span>${m.label}</span></div>`).join("");const rows=[{name:"Realizados",n:done},{name:"Pendentes",n:pending},{name:"Cancelados",n:events.filter(e=>e.status==="cancelado").length}];$("smartStatus").innerHTML=rows.map(r=>`<div class="status-line"><span>${r.name}</span><div class="status-track"><i style="width:${Math.min(100,r.n/Math.max(1,events.length)*100)}%"></i></div><b>${r.n}</b></div>`).join("");}
+
+const $ = id => document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",4200)}
+function localDate(d){const x=new Date(d);return new Intl.DateTimeFormat("pt-BR",{dateStyle:"long"}).format(x)}
+function todayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function daysFromToday(dateStr){
+ const [y,m,d]=dateStr.split("-").map(Number);
+ const target=new Date(y,m-1,d,12,0,0);
+ const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12,0,0);
+ return Math.round((target-today)/86400000);
+}
+function urgencyLabel(dateStr){
+ const n=daysFromToday(dateStr);
+ if(n===0)return '<span class="pill" style="background:#fff1dd;color:#a45a00">HOJE</span>';
+ if(n===1)return '<span class="pill" style="background:#fff1dd;color:#a45a00">AMANHÃ</span>';
+ if(n>1&&n<=3)return `<span class="pill" style="background:#fff1dd;color:#a45a00">EM ${n} DIAS</span>`;
+ return "";
+}
+async function shareEvent(e){
+ if(!e)return;
+ const message=[
+  "🎵 Ensaio musical",
+  e.titulo||"Ensaio local",
+  "📅 "+fmtDate(e.data_ensaio)+" às "+String(e.horario).slice(0,5),
+  "⛪ "+(e.igreja_nome||e.localidade||"Igreja")+" — "+(e.cidades?.nome||""),
+  "👤 Responsável: "+(e.responsavel||"Não informado"),
+  "📍 "+[e.endereco,e.bairro_igreja,e.cep_igreja].filter(Boolean).join(" • "),
+  e.cultos_igreja?"Cultos: "+e.cultos_igreja:"",
+  e.rjm_igreja?"RJM: "+e.rjm_igreja:"",
+  e.whatsapp_igreja?"WhatsApp: "+e.whatsapp_igreja:"",
+  "📌 Localização: "+mapUrl(e)
+ ].filter(Boolean).join("\n");
+ try{
+  const blob=await buildEventShareCard(e);
+  const file=new File([blob],"ensaio-musical.png",{type:"image/png"});
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({title:"Ensaio musical",text:"Confira as informações do ensaio.",files:[file]});
+   return;
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="ensaio-musical.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+  toast("Cartão salvo como imagem. Anexe a imagem no WhatsApp para compartilhar.");
+  window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+ }catch(err){
+  console.error("Falha ao gerar cartão:",err);
+  toast("Não foi possível gerar o cartão. Abrindo compartilhamento em texto.");
+  window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+ }
+}
+function buildEventShareCard(e){
+ return new Promise(async(resolve,reject)=>{
+  try{
+   const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;
+   const ctx=canvas.getContext("2d");
+   const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,"#eaf4ff");grad.addColorStop(1,"#f8fbff");ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
+   ctx.fillStyle="#0b3766";ctx.fillRect(0,0,1080,220);
+   ctx.fillStyle="#1677b8";ctx.beginPath();ctx.moveTo(0,195);ctx.quadraticCurveTo(500,250,1080,185);ctx.lineTo(1080,235);ctx.lineTo(0,235);ctx.fill();
+   ctx.fillStyle="#fff";ctx.font="bold 48px Arial";ctx.fillText("AGENDA DE ENSAIOS",64,92);ctx.font="bold 48px Arial";ctx.fillText("MUSICAIS",64,150);
+   ctx.font="30px Arial";ctx.fillStyle="#d9edff";ctx.fillText("Programação de ensaio",66,190);
+   // cartão principal
+   roundRect(ctx,48,265,984,1015,34,"#ffffff");
+   ctx.fillStyle="#103b68";ctx.font="bold 48px Arial";ctx.fillText(e.titulo||"ENSAIO LOCAL",88,345);
+   roundRect(ctx,88,372,220,54,25,"#e7f6ef");ctx.fillStyle="#16845b";ctx.font="bold 27px Arial";ctx.fillText("AGENDADO",112,408);
+   // Foto da igreja, se cadastrada
+   let y=465;
+   if(e.foto_igreja_url){
+    try{const img=await loadShareImage(e.foto_igreja_url);drawCover(ctx,img,88,455,904,350,24);y=850;}catch(_){y=485;}
+   }
+   const city=e.cidades?.nome||"";
+   const rows=[
+    ["DATA E HORÁRIO",fmtDate(e.data_ensaio)+" • "+String(e.horario).slice(0,5)],
+    ["CIDADE",city],
+    ["IGREJA / CONGREGAÇÃO",e.igreja_nome||e.localidade||"Não informada"],
+    ["RESPONSÁVEL",e.responsavel||"Não informado"],
+    ["ENDEREÇO",[e.endereco,e.bairro_igreja,e.cep_igreja].filter(Boolean).join(" • ")||"Não informado"]
+   ];
+   const available=1270-y;const rowH=Math.min(100,available/rows.length);
+   rows.forEach((r,i)=>{const yy=y+i*rowH;ctx.fillStyle="#64748b";ctx.font="bold 23px Arial";ctx.fillText(r[0],90,yy+25);ctx.fillStyle="#12395f";ctx.font="bold 31px Arial";drawWrapped(ctx,r[1],90,yy+63,890,37,2);if(i<rows.length-1){ctx.strokeStyle="#e1e9f2";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(88,yy+rowH-4);ctx.lineTo(992,yy+rowH-4);ctx.stroke();}});
+   ctx.fillStyle="#0b3766";ctx.fillRect(0,1300,1080,50);ctx.fillStyle="#fff";ctx.font="bold 23px Arial";ctx.textAlign="center";ctx.fillText("Agenda de Ensaios Musicais",540,1334);ctx.textAlign="left";
+   canvas.toBlob(b=>b?resolve(b):reject(new Error("Não foi possível criar a imagem")),"image/png");
+  }catch(err){reject(err);}
+ });
+}
+function roundRect(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+function drawCover(ctx,img,x,y,w,h,r){ctx.save();ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.clip();const scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);ctx.restore();}
+function loadShareImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.crossOrigin="anonymous";img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Foto não disponível para gerar o cartão"));img.src=src;});}
+function drawWrapped(ctx,text,x,y,maxWidth,lineHeight,maxLines=2){let line="",lines=[];String(text||"").split(/\s+/).forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);lines=lines.slice(0,maxLines);if(lines.length===maxLines&&String(text).length>0){let last=lines[maxLines-1];while(ctx.measureText(last+"…").width>maxWidth&&last.length)last=last.slice(0,-1);lines[maxLines-1]=last+"…";}lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));}
+
+function fmtDate(d){return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"2-digit",month:"long"}).format(new Date(d+"T12:00:00"))}
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function mapUrl(e){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([e.endereco,e.localidade,e.cidades?.nome,e.cidades?.estado||"Sergipe","Brasil"].filter(Boolean).join(", "))}
+async function loadProfile(){
+  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=false;isCollaborator=false;let profile=null;
+  if(currentUser){const {data,error}=await db.from("perfis").select("papel,nome").eq("id",currentUser.id).maybeSingle();if(!error){profile=data;isAdmin=data?.papel==="admin";isCollaborator=data?.papel==="colaborador";}}
+  const staff=isAdmin||isCollaborator;
+  $("adminPanel").classList.toggle("hidden",!staff);$("loginBtn").classList.toggle("hidden",!!currentUser);$("logoutBtn").classList.toggle("hidden",!currentUser);
+  $("staffRoleBadge").textContent=isAdmin?"ADMINISTRADOR":"COLABORADOR";
+  $("staffRoleText").textContent=isAdmin?"Acesso completo para gerenciar a agenda.":"Você pode cadastrar novos ensaios. Edições e exclusões são exclusivas do administrador.";
+  $("toggleEventFormBtn").classList.toggle("hidden",!staff);
+  $("reportsBtn").classList.toggle("hidden",!staff);$("auditBtn").classList.toggle("hidden",!isAdmin);$("approvalsBtn").classList.toggle("hidden",!isAdmin);
+  $("approvalPanel").classList.toggle("hidden",!isAdmin);
+  if(!isAdmin){document.querySelectorAll('#adminPanel #addCityBtn, #adminPanel #newCity').forEach(el=>el.classList.add('hidden'));}
+  $("usersBtn").classList.toggle("hidden",!isAdmin);
+  const bar=$("profileBar");bar.classList.toggle("visible",!!currentUser);
+  if(currentUser){const displayName=profile?.nome||currentUser.user_metadata?.nome||currentUser.email||"Usuário";$("profileName").textContent=displayName;$("profileRole").textContent=isAdmin?"Administrador • Acesso completo":isCollaborator?"Colaborador • Cadastro de ensaios":"Conta conectada";$("profileAvatar").textContent=(displayName.trim()[0]||"U").toUpperCase();$("profileLogoutBtn").classList.remove("hidden");}
+  else{$("profileName").textContent="Visitante";$("profileRole").textContent="Consulte a agenda pública";$("profileAvatar").textContent="♫";$("profileLogoutBtn").classList.add("hidden");}
+  $("navAdmin").style.display=staff?"flex":"none";
+  if(isAdmin){ await loadSuggestions(); }
+}
+
+async function loadCities(){
+ const {data,error}=await db.from("cidades").select("id,nome,estado,ativa").eq("ativa",true).order("nome");
+ if(error){toast("Erro ao carregar cidades: "+error.message);return}
+ cities=data||[];const reportCity=$("reportCity");if(reportCity)reportCity.innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join("");const opts=cities.map(c=>`<option value="${esc(c.nome)}">`).join("");$("cityOptions").innerHTML=opts;
+ const selected=$("cityFilter").value;$("cityFilter").innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)} - ${esc(c.estado)}</option>`).join("");$("cityFilter").value=selected;
+}
+async function loadSuggestions(){
+ if(!isAdmin)return;
+ const box=$("suggestionList");
+ const {data,error}=await db.from("solicitacoes_ensaios").select("*").eq("status","pendente").order("criado_em",{ascending:true});
+ if(error){box.innerHTML='<div class="muted">Não foi possível carregar as sugestões. Verifique se executou o SQL de configuração.</div>';$("suggestionCount").textContent="—";return;}
+ const rows=data||[];$("suggestionCount").textContent=`${rows.length} pendente${rows.length===1?"":"s"}`;$("approvalBadge").textContent=rows.length;
+ if(!rows.length){box.innerHTML='<div class="empty">Nenhuma sugestão aguardando aprovação.</div>';return;}
+ box.innerHTML=rows.map(r=>`<article class="event" style="margin-bottom:10px"><div class="eventhead"><div><h3>${esc(r.titulo)}</h3><div class="muted" style="font-size:12px">Recebido em ${new Date(r.criado_em).toLocaleString("pt-BR")}</div></div><span class="pill" style="background:#fff0d8;color:#8a5700">Pendente</span></div><div class="details"><div>📅 <span><b>${fmtDate(r.data_ensaio)}</b> às ${esc(String(r.horario).slice(0,5))}</span></div><div>👤 <span>${esc(r.responsavel)} • WhatsApp: ${esc(r.whatsapp_responsavel||"Não informado")}</span></div><div>⛪ <span><b>${esc(r.igreja_nome)}</b> • ${esc(r.cidade)}<br>${esc(r.endereco)}${r.bairro_igreja?" • "+esc(r.bairro_igreja):""}</span></div>${r.observacoes?`<div>ℹ️ <span>${esc(r.observacoes)}</span></div>`:""}</div><div class="eventfoot"><button class="orange" onclick="approveSuggestion('${r.id}')">Aprovar e publicar</button><button class="danger" onclick="rejectSuggestion('${r.id}')">Recusar</button></div></article>`).join("");
+}
+window.approveSuggestion=async id=>{
+ if(!isAdmin)return;
+ const {data:r,error:readError}=await db.from("solicitacoes_ensaios").select("*").eq("id",id).single();
+ if(readError||!r){toast("Não foi possível abrir essa solicitação.");return;}
+ let city=cities.find(c=>c.nome.toLowerCase()===r.cidade.toLowerCase());
+ if(!city){const {data,error}=await db.from("cidades").insert({nome:r.cidade,estado:"SE"}).select().single();if(error){toast("Erro ao cadastrar cidade: "+error.message);return;}city=data;}
+ const payload={titulo:r.titulo,data_ensaio:r.data_ensaio,horario:r.horario,responsavel:r.responsavel,cidade_id:city.id,igreja_nome:r.igreja_nome,localidade:r.localidade||null,endereco:r.endereco,codigo_localidade:r.codigo_localidade||null,bairro_igreja:r.bairro_igreja||null,cep_igreja:r.cep_igreja||null,whatsapp_igreja:r.whatsapp_responsavel||null,observacoes:r.observacoes||null,criado_por:currentUser.id,atualizado_em:new Date().toISOString()};
+ const {error:insertError}=await db.from("ensaios").insert(payload);
+ if(insertError){toast("Erro ao publicar: "+insertError.message);return;}
+ const {error:updateError}=await db.from("solicitacoes_ensaios").update({status:"aprovado",avaliado_por:currentUser.id,avaliado_em:new Date().toISOString()}).eq("id",id);
+ if(updateError){toast("Ensaio publicado, mas não foi possível atualizar o status da solicitação: "+updateError.message);return;}
+ toast("Ensaio aprovado e publicado na agenda!");await loadEvents();await loadSuggestions();
+};
+window.rejectSuggestion=async id=>{
+ if(!isAdmin)return;
+ if(!confirm("Deseja recusar esta sugestão?"))return;
+ const {error}=await db.from("solicitacoes_ensaios").update({status:"recusado",avaliado_por:currentUser.id,avaliado_em:new Date().toISOString()}).eq("id",id);
+ if(error){toast("Não foi possível recusar: "+error.message);return;}toast("Sugestão recusada.");await loadSuggestions();
+};
+$("approvalsBtn").onclick=()=>{const panel=$("approvalPanel");panel.scrollIntoView({behavior:"smooth",block:"start"});panel.style.outline="3px solid #f28a18";setTimeout(()=>panel.style.outline="",1800);loadSuggestions();};
+$("openSuggestionBtn").onclick=()=>{const form=$("suggestionForm");const opening=form.classList.contains("hidden");form.classList.toggle("hidden");$("openSuggestionBtn").textContent=opening?"Fechar formulário":"✉️ Enviar sugestão de ensaio";if(opening)form.scrollIntoView({behavior:"smooth",block:"start"});};
+$("suggestionForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();const btn=$("sendSuggestionBtn");btn.disabled=true;btn.textContent="Enviando...";
+ const payload={titulo:$("sTitulo").value.trim(),data_ensaio:$("sData").value,horario:$("sHora").value,responsavel:$("sResponsavel").value.trim(),whatsapp_responsavel:$("sWhatsapp").value.trim(),cidade:$("sCidade").value.trim(),igreja_nome:$("sIgreja").value.trim(),endereco:$("sEndereco").value.trim(),localidade:$("sLocalidade").value.trim()||null,codigo_localidade:$("sCodigo").value.trim()||null,bairro_igreja:$("sBairro").value.trim()||null,cep_igreja:$("sCep").value.trim()||null,observacoes:$("sObservacoes").value.trim()||null,status:"pendente"};
+ const {error}=await db.from("solicitacoes_ensaios").insert(payload);
+ btn.disabled=false;btn.textContent="Enviar para aprovação";
+ if(error){toast("Não foi possível enviar. O administrador precisa configurar o formulário no Supabase.");return;}
+ $("suggestionForm").reset();toast("Sugestão enviada! Ela aparecerá na agenda após a aprovação do administrador.");
+});
+
+$("galleryMoreBtn")?.addEventListener("click",()=>{
+ $("periodFilter").value="all"; $("search").focus(); render();
+ $("eventList").scrollIntoView({behavior:"smooth",block:"start"});
+});
+async function loadEvents(){
+ const listBox=$("eventList");
+ if(listBox) listBox.innerHTML='<div class="empty">Carregando ensaios...</div>';
+ try{
+  // Mantém a consulta com o relacionamento cidades, usada na versão anterior.
+  // Assim preservamos exatamente o formato dos registros já existentes no Supabase.
+  const {data,error}=await db.from("ensaios")
+   .select("*, cidades(nome,estado)")
+   .order("data_ensaio",{ascending:true})
+   .order("horario",{ascending:true});
+  if(error) throw error;
+  events=data||[];
+  await loadCities();
+  populateCalendarFilters();
+  render();
+  renderCalendar();
+  showDueNotifications();
+ }catch(error){
+  console.error("Erro ao carregar os dados da agenda:",error);
+  if(listBox) listBox.innerHTML='<div class="empty"><strong>Não foi possível carregar os ensaios.</strong><br>'+esc(error?.message||"Falha ao consultar o Supabase")+'<br><button type="button" onclick="loadEvents()">Tentar novamente</button></div>';
+  events=[];
+  render();
+  renderCalendar();
+ }
+}
+
+window.openChurchPhoto=(src)=>{if(!src)return;const img=$("churchPhotoLarge");img.src=src;$("churchPhotoViewer").classList.remove("hidden");document.body.style.overflow="hidden";};
+window.closeChurchPhoto=()=>{$("churchPhotoViewer").classList.add("hidden");$("churchPhotoLarge").src="";document.body.style.overflow="";};
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("churchPhotoViewer").classList.contains("hidden"))closeChurchPhoto();});
+
+function renderHomeHighlights(){
+ const today=todayKey();
+ const todayEvents=events.filter(e=>e.data_ensaio===today&&e.status==="agendado").sort((a,b)=>String(a.horario).localeCompare(String(b.horario)));
+ const upcoming=events.filter(e=>e.data_ensaio>=today&&e.status==="agendado").sort((a,b)=>(a.data_ensaio+String(a.horario)).localeCompare(b.data_ensaio+String(b.horario)));
+ $("todayDateLabel").textContent=new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"2-digit",month:"long"}).format(new Date(today+"T12:00:00"));
+ $("todayHighlight").textContent=todayEvents.length?`${todayEvents.length} ${todayEvents.length===1?"ensaio agendado":"ensaios agendados"} para hoje.`:"Nenhum ensaio agendado para hoje.";
+ const next=upcoming[0];
+ if(!next){$("nextHighlightDate").textContent="Nenhum compromisso futuro";$("nextHighlight").textContent="Ainda não há ensaios agendados.";$("nextHighlightMeta").textContent="";return;}
+ const dayLabel=next.data_ensaio===today?"Hoje":daysFromToday(next.data_ensaio)===1?"Amanhã":fmtDate(next.data_ensaio);
+ $("nextHighlightDate").textContent=`${dayLabel} • ${String(next.horario||"").slice(0,5)}`;
+ $("nextHighlight").textContent=next.titulo||"Ensaio musical";
+ $("nextHighlightMeta").textContent=[next.cidades?.nome,next.igreja_nome||next.localidade].filter(Boolean).join(" • ");
+}
+function renderChurchGallery(){
+ const root=$("churchGallery"); if(!root)return;
+ const q=($("search")?.value||"").trim().toLowerCase();
+ const unique=new Map();
+ events.filter(e=>e.status!=="cancelado").forEach(e=>{
+  const name=(e.igreja_nome||e.localidade||"Igreja / congregação").trim();
+  const city=e.cidades?.nome||"Cidade não informada";
+  const key=(name+"|"+city).toLowerCase();
+  if(!unique.has(key))unique.set(key,{name,city,photo:e.foto_igreja_url||"",address:e.endereco||"",event:e});
+ });
+ let items=[...unique.values()].filter(x=>(x.name+" "+x.city+" "+x.address).toLowerCase().includes(q));
+ items.sort((a,b)=>(a.city+a.name).localeCompare(b.city+b.name,"pt-BR"));
+ const shown=items.slice(0,6);
+ if(!shown.length){root.innerHTML='<div class="gallery-empty">Nenhuma igreja encontrada com essa pesquisa.</div>';return;}
+ root.innerHTML=shown.map(x=>`<article class="church-tile">
+   ${x.photo?`<img src="${esc(x.photo)}" alt="Foto de ${esc(x.name)}" loading="lazy" onerror="this.remove()">`:`<div class="church-placeholder"><span>♧</span><small>Foto não cadastrada</small></div>`}
+   <div class="church-tile-copy"><strong>${esc(x.name)}</strong><span>${esc(x.city)}</span></div>
+   <button type="button" class="church-map-link" onclick='window.open(${JSON.stringify(mapUrl(x.event))},"_blank","noopener")' aria-label="Ver ${esc(x.name)} no mapa">⌖</button>
+  </article>`).join("");
+ $("galleryMoreBtn").textContent=items.length>6?`Ver todas as ${items.length} igrejas ›`:"Ver igrejas ›";
+}
+function render(){
+ const todayStr=todayKey();
+ renderSmartDashboard();
+ renderHomeHighlights();
+ renderChurchGallery();
+ const upcoming=events.filter(e=>e.data_ensaio>=todayStr&&e.status==="agendado");
+ $("todayCount").textContent=upcoming.filter(e=>e.data_ensaio===todayStr).length;
+ $("next8Count").textContent=upcoming.filter(e=>{const days=daysFromToday(e.data_ensaio);return days>=1&&days<=8;}).length;
+ const soon=upcoming.filter(e=>daysFromToday(e.data_ensaio)>=0&&daysFromToday(e.data_ensaio)<=3);
+ $("reminderBanner").classList.toggle("hidden",soon.length===0);
+ if(soon.length){
+  $("reminderText").textContent=soon.length===1
+   ? `Há 1 ensaio marcado para ${daysFromToday(soon[0].data_ensaio)===0?"hoje":daysFromToday(soon[0].data_ensaio)===1?"amanhã":"os próximos dias"}. Confira os detalhes abaixo.`
+   : `Há ${soon.length} ensaios nos próximos 3 dias. Confira as datas e compartilhe os avisos pelo WhatsApp.`;
+ }
+ const q=$("search").value.trim().toLowerCase(),city=$("cityFilter").value,period=$("periodFilter").value;
+ const hints={next5:"Mostrando os próximos 5 ensaios.",month:"Mostrando os ensaios deste mês.",all:"Mostrando todos os ensaios cadastrados.",past:"Mostrando os ensaios anteriores."};$("listHint").textContent=hints[period]||hints.next5;
+ let list=events.filter(e=>{
+  const text=[e.titulo,e.responsavel,e.igreja_nome,e.endereco,e.localidade,e.codigo_localidade,e.bairro_igreja,e.cep_igreja,e.whatsapp_igreja,e.cultos_igreja,e.proximo_culto,e.rjm_igreja,e.cidades?.nome].filter(Boolean).join(" ").toLowerCase();
+  const match=text.includes(q)&&(!city||e.cidades?.nome===city);
+  if(!match)return false;
+  const calCity=$("calendarCityFilter")?.value||"",calResp=$("calendarResponsibleFilter")?.value||"",calStatus=$("calendarStatusFilter")?.value||"all";
+  if(calCity&&String(e.cidades?.nome||"")!==calCity)return false;
+  if(calResp&&String(e.responsavel||"")!==calResp)return false;
+  if(calStatus!=="all"&&e.status!==calStatus)return false;
+  if(selectedCalendarDate && e.data_ensaio!==selectedCalendarDate)return false;
+  if(period==="next5")return e.data_ensaio>=todayStr&&e.status==="agendado";
+  if(period==="month"){const now=new Date();const ym=todayStr.slice(0,7);return e.data_ensaio.startsWith(ym)&&e.status!=="cancelado";}
+  if(period==="past")return e.data_ensaio<todayStr||e.status==="realizado";
+  return true;
+ });
+ list.sort((a,b)=>(a.data_ensaio+a.horario).localeCompare(b.data_ensaio+b.horario));
+ if(period==="next5")list=list.slice(0,5);
+ if(!list.length){$("eventList").innerHTML='<div class="empty"><strong>Nenhum ensaio encontrado.</strong><br>Quando um administrador cadastrar um ensaio, ele aparecerá aqui.</div>';return}
+ $("eventList").innerHTML=list.map(e=>{
+  const status=e.status==="cancelado"?'<span class="pill cancel">Cancelado</span>':e.status==="realizado"?'<span class="pill done">Realizado</span>':'<span class="pill">Agendado</span>';
+  const church=e.igreja_nome||e.localidade||"Igreja / congregação";
+  const city=e.cidades?.nome||"Cidade não informada";
+  const address=[e.endereco,e.bairro_igreja,e.cep_igreja?"CEP "+e.cep_igreja:""].filter(Boolean).join(" • ");
+  return `<article class="event">
+   <div class="event-detail-banner">${e.foto_igreja_url?`<img class="event-church-thumb" src="${esc(e.foto_igreja_url)}" alt="Foto de ${esc(church)}" loading="lazy" decoding="async" fetchpriority="low" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'event-detail-icon',textContent:'♫'}))" onclick="openChurchPhoto(this.src)" title="Ampliar foto da igreja">`:`<div class="event-detail-icon">♫</div>`}<div style="min-width:0;flex:1"><h3>${esc(e.titulo||"Ensaio musical")}</h3><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:5px">${status}${urgencyLabel(e.data_ensaio)}</div></div></div>
+   <div class="event-detail-body">
+    <div class="event-info-row"><div class="event-info-icon">▦</div><div><span class="event-info-label">Data e horário</span><span class="event-info-value">${fmtDate(e.data_ensaio)} • ${esc(String(e.horario).slice(0,5))}</span></div></div>
+    <div class="event-info-row"><div class="event-info-icon">⌖</div><div><span class="event-info-label">Cidade</span><span class="event-info-value">${esc(city)}</span></div></div>
+    <div class="event-info-row"><div class="event-info-icon">⛪</div><div><span class="event-info-label">Igreja / Congregação</span><span class="event-info-value">${esc(church)}</span>${e.codigo_localidade?`<span class="event-info-sub">Código: ${esc(e.codigo_localidade)}</span>`:""}</div></div>
+    <div class="event-info-row"><div class="event-info-icon">♙</div><div><span class="event-info-label">Responsável</span><span class="event-info-value">${esc(e.responsavel||"Não informado")}</span></div></div>
+    ${address?`<div class="event-info-row"><div class="event-info-icon">📍</div><div><span class="event-info-label">Endereço</span><span class="event-info-value">${esc(address)}</span></div></div>`:""}
+    <div class="event-extra">${e.proximo_culto?`<span>🕒 Próximo culto: ${esc(e.proximo_culto)}</span>`:""}${e.cultos_igreja?`<span>⛪ Cultos: ${esc(e.cultos_igreja)}</span>`:""}${e.rjm_igreja?`<span>🎼 RJM: ${esc(e.rjm_igreja)}</span>`:""}${e.whatsapp_igreja?`<span>📱 WhatsApp: ${esc(e.whatsapp_igreja)}</span>`:""}</div>
+    ${e.observacoes?`<div class="event-info-sub" style="margin-top:12px">ℹ️ ${esc(e.observacoes)}</div>`:""}
+    <div class="eventfoot"><button class="secondary" onclick="window.open('${mapUrl(e)}','_blank')">Ver localização no mapa ↗</button><button class="orange" onclick="shareEvent(events.find(x=>x.id==='${e.id}'))">Compartilhar pelo WhatsApp</button>${isAdmin?`<button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Excluir</button>`:""}</div>
+   </div></article>`;
+ }).join("");
+}
+function easterDate(year){
+ const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+ return new Date(year,month-1,day);
+}
+function holidayMap(year){
+ const map={};
+ const add=(date,name)=>{map[date]=name;};
+ const fixed=[['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['07-08','Independência de Sergipe'],['09-07','Independência do Brasil'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],['11-20','Consciência Negra'],['12-25','Natal'],['01-25','Nossa Senhora do Bom Parto (Itabaiana)'],['06-13','Padroeiro de Itabaiana'],['08-28','Emancipação de Itabaiana']];
+ fixed.forEach(([md,name])=>add(`${year}-${md}`,name));
+ const easter=easterDate(year),goodFriday=new Date(easter);goodFriday.setDate(easter.getDate()-2);
+ const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ add(key(goodFriday),'Sexta-feira Santa');
+ return map;
+}
+function renderCalendar(){
+ const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth();
+ if($("calendarMonthFilter"))$("calendarMonthFilter").value=`${year}-${String(month+1).padStart(2,"0")}`;
+ const label=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(calendarCursor);
+ $("calendarMonthLabel").textContent=label.charAt(0).toUpperCase()+label.slice(1);
+ const first=new Date(year,month,1),startOffset=first.getDay(),days=new Date(year,month+1,0).getDate();
+ const names=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+ const holidays=holidayMap(year);
+ const calendarEvents=calendarFilteredEvents();
+ let html=names.map(n=>`<div class="calendar-weekday">${n}</div>`).join("");
+ const prevDays=new Date(year,month,0).getDate();
+ for(let i=0;i<42;i++){
+  let day,other=false,date;
+  if(i<startOffset){day=prevDays-startOffset+i+1;date=new Date(year,month-1,day);other=true;}
+  else if(i>=startOffset+days){day=i-(startOffset+days)+1;date=new Date(year,month+1,day);other=true;}
+  else{day=i-startOffset+1;date=new Date(year,month,day);}
+  const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+  const dayEvents=calendarEvents.filter(e=>e.data_ensaio===key&&e.status!=="cancelado");
+  const count=dayEvents.length,holiday=holidays[key]||"",classes=["calendar-day",other?"muted-day":"",count?"has-events":"",holiday?"has-holiday":"",selectedCalendarDate===key?"selected":""].filter(Boolean).join(" ");
+  const places=[...new Map(dayEvents.map(e=>{const city=e.cidades?.nome||e.cidade||"Cidade";const church=e.igreja_nome||e.localidade||"";return [`${city}|${church}`,{city,church}]})).values()];
+  const placeLabels=places.slice(0,2).map(p=>`<span class="calendar-place">${esc(p.city)}</span>${p.church?`<span class="calendar-neighborhood">${esc(p.church)}</span>`:""}`).join("");
+  const extra=places.length>2?`<small>+${places.length-2} locais</small>`:"";
+  const compactCount=count?`<small class="calendar-count">${count} ${count===1?"ensaio":"ensaios"}</small>`:"";
+  html+=`<button type="button" class="${classes}" data-date="${key}" title="${holiday?esc(holiday)+(count?" • ":""):""}${count?count+ (count===1?" ensaio":" ensaios"):""}" ${other?"disabled":""}><span>${day}</span>${holiday?`<span class="calendar-holiday">${esc(holiday)}</span>`:""}${placeLabels}${extra}${compactCount}</button>`;
+ }
+ $("calendarGrid").innerHTML=html;
+ $("calendarGrid").querySelectorAll("button[data-date]").forEach(btn=>btn.addEventListener("click",()=>{selectedCalendarDate=btn.dataset.date;const n=calendarFilteredEvents().filter(e=>e.data_ensaio===selectedCalendarDate&&e.status!=="cancelado").length;$("calendarSelection").textContent=`${fmtDate(selectedCalendarDate)}: ${n} ${n===1?"ensaio encontrado":"ensaios encontrados"}. A lista abaixo foi filtrada por esta data.`;$("periodFilter").value="all";render();renderCalendar();}));
+}
+$("calendarPrev").onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar();};
+$("calendarNext").onclick=()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar();};
+$("calendarClear").onclick=()=>{selectedCalendarDate="";$("calendarSelection").textContent="Selecione um dia com ensaio para ver os detalhes na lista abaixo.";renderCalendar();render();};
+function dateKeyLocal(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function monthlyWeekdayDate(year,month,weekday,ordinal){
+ if(ordinal===-1){
+  const last=new Date(year,month+1,0);
+  last.setDate(last.getDate()-((last.getDay()-weekday+7)%7));
+  return last;
+ }
+ const first=new Date(year,month,1);
+ const offset=(weekday-first.getDay()+7)%7;
+ const day=1+offset+(ordinal-1)*7;
+ const result=new Date(year,month,day);
+ return result.getMonth()===month?result:null;
+}
+function buildRecurringDates(startDate,months,weekday,ordinal,interval=1){
+ const [year,month,day]=startDate.split("-").map(Number);
+ const start=new Date(year,month-1,day,12);
+ const dates=[];
+ for(let offset=0;offset<months;offset+=interval){
+  const monthDate=new Date(year,month-1+offset,1,12);
+  const occurrence=monthlyWeekdayDate(monthDate.getFullYear(),monthDate.getMonth(),weekday,ordinal);
+  if(occurrence && occurrence>=start) dates.push(dateKeyLocal(occurrence));
+ }
+ return dates;
+}
+$("repetirEnsaio").addEventListener("change",()=>{
+ 
+});
+function resetForm(){ $("eventForm").reset();$("eventForm").classList.add("hidden");$("toggleEventFormBtn").textContent="＋ Cadastrar novo ensaio";$("repetirEnsaio").disabled=false;$("fotoIgrejaStatus").textContent="";$("eventId").value="";$("formTitle").textContent="Cadastrar novo ensaio";$("saveBtn").textContent="Salvar ensaio";$("cancelEdit").classList.add("hidden");}
+window.editEvent=id=>{if(!isAdmin)return;const e=events.find(x=>x.id===id);if(!e)return;$("eventForm").classList.remove("hidden");$("toggleEventFormBtn").textContent="Fechar formulário";$("repetirEnsaio").checked=false;$("repetirEnsaio").disabled=true;$("eventId").value=e.id;$("titulo").value=e.titulo;$("data").value=e.data_ensaio;$("hora").value=String(e.horario).slice(0,5);$("responsavel").value=e.responsavel;$("cidade").value=e.cidades?.nome||"";$("igrejaNome").value=e.igreja_nome||e.localidade||"";$("localidade").value=e.localidade||"";$("endereco").value=e.endereco;$("codigoLocalidade").value=e.codigo_localidade||"";$("bairroIgreja").value=e.bairro_igreja||"";$("cepIgreja").value=e.cep_igreja||"";$("whatsappIgreja").value=e.whatsapp_igreja||"";$("cultosIgreja").value=e.cultos_igreja||"";$("proximoCulto").value=e.proximo_culto||"";$("rjmIgreja").value=e.rjm_igreja||"";$("fotoIgrejaStatus").textContent=e.foto_igreja_url?"Já existe foto cadastrada. Selecione outra para substituir.":"";$("observacoes").value=e.observacoes||"";$("formTitle").textContent="Editar ensaio";$("saveBtn").textContent="Salvar alterações";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("adminPanel").offsetTop-10,behavior:"smooth"});};
+window.deleteEvent=async id=>{if(!isAdmin)return;if(!confirm("Deseja realmente excluir este ensaio?"))return;const e=events.find(x=>x.id===id);const {error}=await db.from("ensaios").delete().eq("id",id);if(error)toast(error.message);else{toast("Ensaio excluído.");await writeAudit("exclusão",e?.titulo||id);await loadEvents();}};
+$("eventForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();if(!isAdmin&&!isCollaborator){toast("Entre com uma conta autorizada para cadastrar ensaios.");return}
+ const id=$("eventId").value;
+ if(id&&!isAdmin){toast("Somente o administrador pode editar ensaios.");return}
+ const cityName=$("cidade").value.trim();let city=cities.find(c=>c.nome.toLowerCase()===cityName.toLowerCase());
+ if(!city){
+   if(!isAdmin){toast("Essa cidade ainda não está cadastrada. Peça ao administrador para adicioná-la à lista.");return;}
+   const {data,error}=await db.from("cidades").insert({nome:cityName,estado:"SE"}).select().single();if(error){toast("Não foi possível cadastrar a cidade: "+error.message);return}city=data;
+ }
+ const payload={titulo:$("titulo").value.trim(),data_ensaio:$("data").value,horario:$("hora").value,responsavel:$("responsavel").value.trim(),cidade_id:city.id,igreja_nome:$("igrejaNome").value.trim(),localidade:$("localidade").value.trim()||null,endereco:$("endereco").value.trim(),codigo_localidade:$("codigoLocalidade").value.trim()||null,bairro_igreja:$("bairroIgreja").value.trim()||null,cep_igreja:$("cepIgreja").value.trim()||null,whatsapp_igreja:$("whatsappIgreja").value.replace(/\\D/g,"")||null,cultos_igreja:$("cultosIgreja").value.trim()||null,proximo_culto:$("proximoCulto").value.trim()||null,rjm_igreja:$("rjmIgreja").value.trim()||null,observacoes:$("observacoes").value.trim()||null,criado_por:currentUser.id,atualizado_em:new Date().toISOString()};
+ // Impede duplicidade para mesma igreja, data e horário.
+ const duplicate=events.find(e=>e.id!==id && e.data_ensaio===$("data").value && String(e.horario).slice(0,5)===$("hora").value && (e.igreja_nome||"").trim().toLowerCase()===$("igrejaNome").value.trim().toLowerCase());
+ if(duplicate){toast("Atenção: já existe ensaio para esta igreja, data e horário.");return;}
+ const photo=$("fotoIgreja").files[0];
+ if(photo){
+  if(!photo.type.startsWith("image/")){toast("Selecione uma foto válida.");return}
+  if(photo.size>5*1024*1024){toast("A foto deve ter até 5 MB.");return}
+  const clean=photo.name.toLowerCase().replace(/[^a-z0-9._-]/g,"-");
+  const path=`${crypto.randomUUID()}-${clean}`;
+  $("fotoIgrejaStatus").textContent="Enviando foto da igreja...";
+  const {error:uploadError}=await db.storage.from("fachadas").upload(path,photo,{contentType:photo.type});
+  if(uploadError){toast("Erro ao enviar foto: "+uploadError.message);return}
+  payload.foto_igreja_url=db.storage.from("fachadas").getPublicUrl(path).data.publicUrl;
+ }else if(id){
+  const existing=events.find(e=>e.id===id);
+  if(existing?.foto_igreja_url)payload.foto_igreja_url=existing.foto_igreja_url;
+ }
+ let result;
+ if(id){
+  result=await db.from("ensaios").update(payload).eq("id",id);
+ }else if($("repetirEnsaio").checked){
+  const months=Number($("recurrenceMonths").value);
+  const interval=Number($("recurrenceInterval").value);
+  const weekday=Number($("recurrenceWeekday").value);
+  const ordinal=Number($("recurrenceOrdinal").value);
+  const dates=buildRecurringDates($("data").value,months,weekday,ordinal,interval);
+  if(!dates.length){toast("Não foi encontrada uma data válida para essa repetição no período escolhido.");return}
+  const rows=dates.map(date=>({...payload,data_ensaio:date}));
+  result=await db.from("ensaios").insert(rows);
+  if(!result.error)toast(`${dates.length} ensaios cadastrados automaticamente!`);
+ }else{
+  result=await db.from("ensaios").insert(payload);
+ }
+ if(result.error){toast("Erro ao salvar: "+result.error.message);return}
+ if(id){toast("Ensaio atualizado!");await writeAudit("edição",payload.titulo);}
+ else if(!$("repetirEnsaio").checked){toast("Ensaio cadastrado!");await writeAudit("cadastro",payload.titulo);}
+ resetForm();await loadEvents();
+});
+$("toggleEventFormBtn").onclick=()=>{const opening=$("eventForm").classList.contains("hidden");$("eventForm").classList.toggle("hidden");$("toggleEventFormBtn").textContent=opening?"Fechar formulário":"＋ Cadastrar novo ensaio";if(opening){$("formTitle").textContent="Cadastrar novo ensaio";$("eventForm").scrollIntoView({behavior:"smooth",block:"start"});}};
+$("addCityBtn").onclick=async()=>{if(!isAdmin)return;const nome=$("newCity").value.trim();if(!nome){toast("Digite o nome da cidade.");return}const {error}=await db.from("cidades").insert({nome,estado:"SE"});if(error){toast(error.message);return}$("newCity").value="";toast("Cidade adicionada.");await loadCities();};
+$("loginBtn").onclick=()=>$("loginModal").classList.remove("hidden");$("closeLogin").onclick=()=>$("loginModal").classList.add("hidden");
+$("loginForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){toast("Não foi possível entrar: "+error.message);return}$("loginModal").classList.add("hidden");await loadProfile();await loadEvents();toast(isAdmin?"Acesso de administrador liberado.":isCollaborator?"Acesso de colaborador liberado.":"Login realizado, mas seu perfil não tem permissão.");};
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
+$("profileLogoutBtn").onclick=async()=>{await db.auth.signOut();await loadProfile();toast("Você saiu do sistema.");};
+$("profileSettingsBtn").onclick=()=>{if(!currentUser){$("loginModal").classList.remove("hidden");return;}toast(isAdmin?"Conta de administrador conectada.":isCollaborator?"Conta de colaborador conectada.":"Conta conectada.");};
+document.querySelectorAll("#bottomNav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#bottomNav a").forEach(x=>x.classList.remove("active"));a.classList.add("active");}));
+$("quickNewEvent")?.addEventListener("click",()=>{
+ if(isAdmin||isCollaborator){$("adminPanel").classList.remove("hidden");$("toggleEventFormBtn")?.click();$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+ else {$("loginBtn")?.click();toast("Entre na área do administrador para cadastrar um ensaio.");}
+});
+$("quickReports")?.addEventListener("click",()=>{
+ if(isAdmin){$("reportsBtn")?.click();$("reportsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});}
+ else {toast("Os relatórios ficam disponíveis para a equipe administrativa.");$("loginBtn")?.click();}
+});
+const hideAppSplash=()=>{$("appSplash")?.classList.add("hide");};
+ window.addEventListener("load",()=>setTimeout(hideAppSplash,450),{once:true});
+ document.addEventListener("DOMContentLoaded",()=>setTimeout(hideAppSplash,1800),{once:true});
+ setTimeout(hideAppSplash,3500);
+$("calendarMonthFilter")?.addEventListener("change",()=>{const value=$("calendarMonthFilter").value;if(!value)return;const [y,m]=value.split("-").map(Number);calendarCursor=new Date(y,m-1,1);selectedCalendarDate="";$("calendarSelection").textContent="Selecione um dia com ensaio para ver os detalhes na lista abaixo.";renderCalendar();render();});
+["calendarCityFilter","calendarResponsibleFilter","calendarStatusFilter"].forEach(id=>$(id)?.addEventListener("change",()=>{renderCalendar();if(selectedCalendarDate){const n=calendarFilteredEvents().filter(e=>e.data_ensaio===selectedCalendarDate&&e.status!=="cancelado").length;$("calendarSelection").textContent=`${fmtDate(selectedCalendarDate)}: ${n} ${n===1?"ensaio encontrado":"ensaios encontrados"}. A lista abaixo foi filtrada por esta data.`;render();}}));
+renderCalendar();
+["search","cityFilter","periodFilter"].forEach(id=>$(id).addEventListener("input",render));$("cancelEdit").onclick=resetForm;
+(async()=>{await loadProfile();await loadEvents();})();
+
+async function writeAudit(acao,descricao){try{await db.from("agenda_historico").insert({usuario_id:currentUser?.id||null,acao,descricao});}catch(e){console.warn("Histórico não configurado",e);}}
+async function loadAudit(){if(!isAdmin)return;const {data,error}=await db.from("agenda_historico").select("*, perfis(nome)").order("criado_em",{ascending:false}).limit(100);const box=$("auditList");if(error){box.textContent="Execute o SQL complementar para habilitar o histórico.";return;}box.innerHTML=(data||[]).map(r=>`<div style="padding:9px;border-bottom:1px solid var(--line)"><b>${esc(r.acao)}</b> — ${esc(r.descricao||"")}<br><small class="muted">${esc(r.perfis?.nome||"Usuário")} • ${new Date(r.criado_em).toLocaleString("pt-BR")}</small></div>`).join("")||"Nenhuma alteração registrada.";}
+function buildReport(){const month=$("reportMonth").value,city=$("reportCity").value;const rows=events.filter(e=>(!month||e.data_ensaio.startsWith(month))&&(!city||e.cidades?.nome===city));$("reportSummary").textContent=`${rows.length} ensaio(s) encontrado(s)${month?" em "+month:""}${city?" • "+city:""}.`;$("reportResults").innerHTML=rows.sort((a,b)=>(a.data_ensaio+a.horario).localeCompare(b.data_ensaio+b.horario)).map(e=>`<article class="event"><h3>${esc(e.titulo)}</h3><div class="details"><div>📅 ${fmtDate(e.data_ensaio)} às ${esc(String(e.horario).slice(0,5))}</div><div>⛪ ${esc(e.igreja_nome||"")} • ${esc(e.cidades?.nome||"")}</div><div>👤 ${esc(e.responsavel||"")}</div></div></article>`).join("")||'<div class="empty">Nenhum ensaio encontrado.</div>';}
+$("reportsBtn").onclick=()=>{$("reportsPanel").classList.toggle("hidden");buildReport();};$("reportMonth").addEventListener("change",buildReport);$("reportCity").addEventListener("change",buildReport);
+$("auditBtn").onclick=()=>{$("auditPanel").classList.toggle("hidden");loadAudit();};$("reloadAudit").onclick=loadAudit;
+$("notifyBtn").onclick=async()=>{
+ if(!isSecureContext||!("Notification" in window)){toast("Este navegador não oferece notificações. Abra o app pelo link HTTPS.");return;}
+ const permission=await Notification.requestPermission();
+ if(permission==="granted"){
+  localStorage.setItem("agenda-reminders-enabled","1");
+  toast("Lembretes ativados: 5 dias antes e no dia do ensaio.");
+  showDueNotifications();
+ }else toast("Permissão de notificações não concedida.");
+};
+function showDueNotifications(){
+ if(!isSecureContext||!("Notification" in window)||Notification.permission!=="granted"||localStorage.getItem("agenda-reminders-enabled")!=="1")return;
+ const today=todayKey();
+ events.filter(e=>e.status==="agendado").forEach(e=>{
+  const days=daysFromToday(e.data_ensaio);
+  if(days!==5&&days!==0)return;
+  const eventId=e.id||`${e.titulo||"ensaio"}-${e.data_ensaio}-${e.horario||""}`;
+  const reminderType=days===5?"five-days":"event-day";
+  const key=`agenda-reminder-${eventId}-${e.data_ensaio}-${reminderType}`;
+  if(localStorage.getItem(key))return;
+  const when=days===5?"Faltam 5 dias":"É hoje";
+  const body=`${when}: ${e.titulo||"Ensaio musical"} — ${e.cidades?.nome||e.cidade||""}${e.igreja_nome?" • "+e.igreja_nome:""} às ${String(e.horario||"").slice(0,5)}.`;
+  try{new Notification("Agenda de Ensaios Musicais",{body,tag:key});localStorage.setItem(key,"1");}catch(err){console.warn("Não foi possível exibir o lembrete",err);}
+ });
+}
+
+// Gerenciamento seguro de usuários via Supabase Edge Function
+async function callUserAdmin(action,payload={}){
+ let {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError) throw new Error("Não foi possível verificar sua sessão: "+sessionError.message);
+ if(!session) throw new Error("Sua sessão expirou. Entre novamente como administrador.");
+ // Envia explicitamente o JWT do usuário, separado da chave pública do projeto.
+ const response=await fetch(`${SUPABASE_URL}/functions/v1/admin-users`,{
+   method:"POST",
+   headers:{
+     "Content-Type":"application/json",
+     "apikey":SUPABASE_PUBLISHABLE_KEY,
+     "Authorization":`Bearer ${session.access_token}`
+   },
+   body:JSON.stringify({action,...payload})
+ });
+ let data={};
+ try{data=await response.json();}catch(_){data={};}
+ if(!response.ok) throw new Error(data.error||data.message||`Falha ao acessar o serviço de usuários (HTTP ${response.status}).`);
+ if(data?.error) throw new Error(data.error);
+ return data;
+}
+async function loadUsers(){
+ if(!isAdmin)return;
+ const box=$("usersList");box.textContent="Carregando usuários...";
+ try{
+  const data=await callUserAdmin("list");cachedUsers=data.users||[];
+  const admins=cachedUsers.filter(u=>u.papel==="admin").length,collabs=cachedUsers.filter(u=>u.papel!=="admin").length;
+  $("usersTotal").textContent=cachedUsers.length;$("usersAdmins").textContent=admins;$("usersCollaborators").textContent=collabs;
+  renderUsersList();
+ }catch(e){box.textContent="Não foi possível carregar os usuários: "+e.message;}
+}
+function renderUsersList(){
+ const box=$("usersList");if(!box)return;
+ const q=($("userSearch")?.value||"").trim().toLowerCase(),role=$("userRoleFilter")?.value||"",status=$("userStatusFilter")?.value||"";
+ const list=cachedUsers.filter(u=>`${u.nome||""} ${u.email||""}`.toLowerCase().includes(q)&&(!role||u.papel===role)&&(status==="active"?!u.bloqueado:status==="blocked"?!!u.bloqueado:true));
+ box.innerHTML=list.map(u=>{const name=u.nome||u.email||"Usuário",initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase(),roleLabel=u.papel==="admin"?"Administrador":"Colaborador";return `<article class="user-card"><div class="user-card-main"><div class="user-avatar">${esc(initials)}</div><div style="min-width:0"><div class="user-card-name">${esc(name)}</div><div class="user-card-email">${esc(u.email||"")}</div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:5px"><span class="pill">${roleLabel}</span><span class="pill ${u.bloqueado?"cancel":"done"}">${u.bloqueado?"Inativo":"Ativo"}</span></div></div></div><div class="user-card-actions"><button type="button" class="secondary" onclick="changeUserRole('${u.id}','${u.papel==='admin'?'colaborador':'admin'}')">${u.papel==='admin'?'Tornar colaborador':'Tornar administrador'}</button><button type="button" class="${u.bloqueado?'orange':'danger'}" onclick="toggleUserBlock('${u.id}',${!u.bloqueado})">${u.bloqueado?'Reativar':'Bloquear'}</button></div></article>`}).join("")||'<div class="empty">Nenhum usuário corresponde aos filtros.</div>';
+}
+
+window.changeUserRole=async(id,papel)=>{if(!isAdmin)return;if(!confirm(`Alterar o acesso deste usuário para ${papel}?`))return;try{await callUserAdmin("role",{user_id:id,papel});toast("Permissão atualizada.");await loadUsers();}catch(e){toast(e.message);}};
+window.toggleUserBlock=async(id,bloqueado)=>{if(!isAdmin)return;if(id===currentUser.id&&bloqueado){toast("Você não pode bloquear sua própria conta.");return;}if(!confirm(bloqueado?"Bloquear este usuário?":"Reativar este usuário?"))return;try{await callUserAdmin("status",{user_id:id,bloqueado});toast(bloqueado?"Usuário bloqueado.":"Usuário reativado.");await loadUsers();}catch(e){toast(e.message);}};
+$("usersBtn").onclick=()=>{$("usersPanel").classList.toggle("hidden");if(!$("usersPanel").classList.contains("hidden"))loadUsers();};
+$("reloadUsersBtn").onclick=loadUsers;
+["userSearch","userRoleFilter","userStatusFilter"].forEach(id=>$(id)?.addEventListener(id==="userSearch"?"input":"change",renderUsersList));
+$("userForm").onsubmit=async ev=>{ev.preventDefault();if(!isAdmin)return;const btn=$("createUserBtn");btn.disabled=true;try{await callUserAdmin("create",{nome:$("newUserName").value.trim(),email:$("newUserEmail").value.trim(),password:$("newUserPassword").value,papel:$("newUserRole").value});$("userForm").reset();toast("Usuário cadastrado com sucesso.");await loadUsers();}catch(e){toast("Não foi possível cadastrar: "+e.message);}finally{btn.disabled=false;}};
+
+</script>
+<script>
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .catch(error => console.error('Não foi possível ativar o modo instalável:', error));
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
   });
 }
 </script>
-
-</body></html>
+</body>
+</html>
